@@ -1,0 +1,29 @@
+<%# 首页 hero：全站两处「hero moment」之一（另一处是 404）。右侧是 MD3E 形状库装饰：
+    Flower、Clover4、Pill 错位分层，大花里用错开的 surface 色块做色调层次（非同心徽章、非物象）。 %>
+<section class="md-hero" aria-labelledby="hero-title">
+    <div class="md-hero__text">
+        <p class="md-hero__overline"><%= config.site.author %> 的博客</p>
+        <h1 class="md-hero__title" id="hero-title"><%= heroTitle %></h1>
+        <% if (motto) { %>
+        <p class="md-hero__motto"><%= motto %></p>
+        <% } %>
+        <div class="md-hero__actions">
+            <a class="md-button md-button--filled md-button--medium" href="<%= articlesUrl %>">
+                开始阅读 <%- icon('arrowForward') %>
+            </a>
+            <a class="md-button md-button--outlined md-button--medium" href="<%= aboutUrl %>">关于我</a>
+        </div>
+        <ul class="md-hero__stats" role="list">
+            <li><strong><%= stats.posts %></strong> 篇文章</li>
+            <li><strong><%= stats.categories %></strong> 个分类</li>
+            <li><strong><%= stats.tags %></strong> 个标签</li>
+        </ul>
+    </div>
+    <div class="md-hero__art" aria-hidden="true">
+        <span class="md-hero__flower">
+            <span class="md-hero__facet"></span>
+        </span>
+        <span class="md-hero__clover"></span>
+        <span class="md-hero__pill"></span>
+    </div>
+</section>

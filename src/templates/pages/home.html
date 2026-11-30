@@ -1,0 +1,12 @@
+<%- include('components/hero.html') %>
+
+<section class="md-section" aria-labelledby="latest-title">
+    <div class="md-section__head">
+        <h2 class="md-section__title" id="latest-title">最新文章</h2>
+        <a class="md-button md-button--text" href="<%= articlesUrl %>">全部文章 <%- icon('chevronRight', { size: 18 }) %></a>
+    </div>
+    <div class="md-post-grid post-list">
+        <%- articlesGridHTML %>
+    </div>
+    <%- paginationHTML %>
+</section>

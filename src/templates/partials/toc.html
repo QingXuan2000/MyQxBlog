@@ -1,0 +1,16 @@
+<% if (post && post.toc && post.toc.length) { %>
+<%# 目录：expanded 以上是常驻的标准侧边表单（standard side sheet）；更窄时变为模态表单，
+    compact 是从底部升起的模态底部表单（bottom sheet），medium–expanded 是模态侧边表单。 %>
+<aside class="md-toc" id="post-toc" data-toc aria-labelledby="post-toc-title">
+    <div class="md-toc__handle" aria-hidden="true"></div>
+    <div class="md-toc__head">
+        <h2 class="md-toc__title" id="post-toc-title">目录</h2>
+        <button class="md-icon-button md-toc__close" type="button" data-toc-close aria-label="关闭目录" title="关闭目录"><%- icon('close') %></button>
+    </div>
+    <nav class="md-toc__nav" aria-label="文章目录">
+        <% for (const item of post.toc) { %>
+        <a href="#<%= item.id %>" class="md-toc__link<%= item.depth >= 3 ? ' md-toc__link--nested' : '' %>"><%= item.text %></a>
+        <% } %>
+    </nav>
+</aside>
+<% } %>

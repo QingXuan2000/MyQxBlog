@@ -1,0 +1,12 @@
+<header class="md-page-header">
+    <% if (backUrl) { %>
+    <a href="<%= backUrl %>" class="md-button md-button--text md-page-header__back"><%- icon('arrowBack', { size: 20 }) %> <%= backText || '返回' %></a>
+    <% } %>
+    <% if (tag) { %>
+    <p class="md-page-header__overline"><%= tag %></p>
+    <% } %>
+    <h1 class="md-page-header__title"><%= title %></h1>
+    <% if (sub) { %>
+    <p class="md-page-header__sub"><%= sub %></p>
+    <% } %>
+</header>

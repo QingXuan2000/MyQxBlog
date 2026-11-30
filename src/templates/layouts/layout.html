@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-timezone="<%= config.build.timezoneOffset || '+08:00' %>">
+<head>
+    <%- include('partials/head.html') %>
+</head>
+<body class="page-<%= e(type || active || 'home') %>">
+    <a class="md-skip-link" href="#main-content">跳到正文</a>
+
+    <% if (post) { %>
+    <div class="md-linear-progress md-reading-progress" data-reading-progress role="progressbar" aria-label="阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--progress: 0">
+        <span class="md-linear-progress__active"></span>
+        <span class="md-linear-progress__track"></span>
+    </div>
+    <% } %>
+
+    <div class="md-scaffold">
+        <%- include('partials/navigation-rail.html') %>
+
+        <div class="md-scaffold__body">
+            <%- include('partials/header.html') %>
+
+            <div class="md-scaffold__panes<%= post && post.toc && post.toc.length ? ' has-toc' : '' %>">
+                <main id="main-content" class="md-main" tabindex="-1">
+                    <%- body %>
+                </main>
+                <%- include('partials/toc.html') %>
+            </div>
+
+            <%- include('partials/footer.html') %>
+        </div>
+    </div>
+
+    <div class="md-scrim" data-scrim hidden></div>
+
+    <%- include('partials/back-to-top.html') %>
+
+    <%- include('partials/search-dialog.html') %>
+
+    <svg class="md-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <clipPath id="md-shape-cookie12" clipPathUnits="objectBoundingBox"><path d="<%= cookieClip %>"/></clipPath>
+        <clipPath id="md-shape-flower" clipPathUnits="objectBoundingBox"><%- flowerClip %></clipPath>
+        <clipPath id="md-shape-clover4" clipPathUnits="objectBoundingBox"><%- cloverClip %></clipPath>
+    </svg>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<article class="md-article" data-post-id="<%= post.id %>">
+    <header class="md-article__header">
+        <a href="<%= backUrl %>" class="md-button md-button--text md-article__back" data-history-back><%- icon('arrowBack', { size: 20 }) %> 返回</a>
+        <% if (hasCover) { %>
+        <div class="md-article__cover">
+            <img class="md-article__cover-image" src="<%= coverSrc %>" alt="<%= coverAlt %>" width="1200" height="675" decoding="async" fetchpriority="high">
+        </div>
+        <% } %>
+        <% if (categoryHTML) { %>
+        <div class="md-chip-set"><%- categoryHTML %></div>
+        <% } %>
+        <h1 class="md-article__title"><%= post.title %></h1>
+        <ul class="md-article__meta" role="list">
+            <li><%- icon('person', { size: 18 }) %><span><%= post.author || config.site.author %></span></li>
+            <li><%- icon('calendar', { size: 18 }) %><span>发布于 <time datetime="<%= post.date %>"><%= date.full %></time></span></li>
+            <% if (post.readingMinutes) { %>
+            <li><%- icon('schedule', { size: 18 }) %><span>约 <%= post.readingMinutes %> 分钟读完</span></li>
+            <% } %>
+        </ul>
+        <% if (labelsHTML) { %>
+        <div class="md-chip-set" aria-label="标签"><%- labelsHTML %></div>
+        <% } %>
+    </header>
+
+    <div class="md-prose" data-post-body>
+        <%- post.html || '' %>
+    </div>
+
+    <footer class="md-article__footer">
+        <p class="md-article__updated">最后更新于 <time datetime="<%= post.updated || post.date %>"><%= updatedDate.full %></time></p>
+        <% if (newer || older) { %>
+        <nav class="md-adjacent post-navigation" aria-label="相邻文章">
+            <% if (newer) { %>
+            <a class="md-card md-card--outlined md-adjacent__item md-adjacent__item--prev" href="<%= newer.url %>" rel="prev">
+                <span class="md-adjacent__label"><%- icon('chevronLeft', { size: 18 }) %> 上一篇</span>
+                <span class="md-adjacent__title"><%= newer.title %></span>
+            </a>
+            <% } %>
+            <% if (older) { %>
+            <a class="md-card md-card--outlined md-adjacent__item md-adjacent__item--next" href="<%= older.url %>" rel="next">
+                <span class="md-adjacent__label">下一篇 <%- icon('chevronRight', { size: 18 }) %></span>
+                <span class="md-adjacent__title"><%= older.title %></span>
+            </a>
+            <% } %>
+        </nav>
+        <% } %>
+    </footer>
+
+    <% if (commentEnabled) { %>
+    <%- include('partials/comments.html', {
+        post: post,
+        config: config,
+        giscusConfig: giscusConfig,
+        mapping: mapping,
+        term: term,
+        giscusThemeLight: giscusThemeLight,
+        giscusThemeDark: giscusThemeDark
+    }) %>
+    <% } %>
+</article>

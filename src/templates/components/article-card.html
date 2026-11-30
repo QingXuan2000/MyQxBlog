@@ -1,0 +1,23 @@
+<article class="md-card md-card--filled md-post-card<%= hasCover ? ' md-post-card--cover' : '' %>">
+    <% if (hasCover) { %>
+    <div class="md-post-card__media">
+        <img class="md-post-card__image" src="<%= coverSrc %>" alt="<%= coverAlt %>" loading="lazy" decoding="async">
+    </div>
+    <% } %>
+    <div class="md-post-card__body">
+        <div class="md-post-card__meta">
+            <time datetime="<%= post.date %>"><%= date.full %></time>
+            <% if (post.readingMinutes) { %><span aria-hidden="true">·</span><span>约 <%= post.readingMinutes %> 分钟</span><% } %>
+        </div>
+        <<%= headingTag %> class="md-post-card__title"><a class="md-post-card__link" href="<%= postUrl %>"><%= post.title %></a></<%= headingTag %>>
+        <% if (post.excerpt) { %>
+        <p class="md-post-card__excerpt"><%= post.excerpt %></p>
+        <% } %>
+        <% if (categoryHTML || labelsHTML) { %>
+        <div class="md-chip-set" aria-label="分类与标签">
+            <%- categoryHTML %>
+            <%- labelsHTML %>
+        </div>
+        <% } %>
+    </div>
+</article>

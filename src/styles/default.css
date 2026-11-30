@@ -1,0 +1,3047 @@
+/* ==========================================================================
+   QxBlog · Material 3 Expressive
+
+   设计依据：Material 3 Expressive（m3.material.io）。凡是 M3 发布了数值的地方，
+   数值都来自 M3 令牌（md.sys.* / Compose md.comp.* 生成值），在注释里标出出处；
+   M3 没有规定、由本站决定的值，统一用「设计决定」标注。
+
+   文件结构
+   1. 字体          5. 基础组件（按钮、图标按钮、FAB、卡片、纸片、列表、徽章、分页…）
+   2. 系统令牌      6. 布局与断点（导航栏 / 顶部应用栏 / 窗格）及表单类组件
+   3. 基础与可访问性 7. 页面（首页 hero、列表、文章、归档、关于、404）
+   4. 交互状态      8. 动效偏好与打印
+
+   颜色角色不在这里：它们由 src/build/theme.js 从 siteConfig.theme.sourceColor
+   在构建时生成到 assets/styles/theme.css（浅色、深色、高对比三套）。
+   ========================================================================== */
+
+/* 1. 字体 ------------------------------------------------------------------ */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../../fonts/Inter/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../../fonts/Inter/InterVariable-Italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0020-007E;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../../fonts/JetBrainsMono/JetBrainsMono[wght].woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../../fonts/JetBrainsMono/JetBrainsMono-Italic[wght].woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: italic;
+  font-display: swap;
+}
+/* MiSans 可变字体，按 GB2312 子集化（见 README「字体」）。 */
+@font-face {
+  font-family: 'MiSans';
+  src: url('../../fonts/MiSans/MiSansVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 2. 系统令牌 -------------------------------------------------------------- */
+
+:root {
+  /* 字体槽位（typography.md：Brand 用于 display/headline/title large，Plain 用于其余）。
+     M3 默认两者都是 Roboto；设计决定：本站中文为主，Brand 与 Plain 都用
+     Inter（仅 ASCII 区段）+ MiSans（CJK），再回落到 Roboto / Noto Sans 与各平台中文黑体。 */
+  --md-ref-typeface-brand:
+    'Inter', 'MiSans', 'Roboto', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', system-ui, sans-serif;
+  --md-ref-typeface-plain: var(--md-ref-typeface-brand);
+  /* Roboto Mono 是 M3 的等宽字体；设计决定：沿用站内已自托管的 JetBrains Mono。 */
+  --md-ref-typeface-mono:
+    'JetBrains Mono', 'Roboto Mono', ui-monospace, 'SFMono-Regular', Consolas, 'MiSans', monospace;
+
+  --md-ref-typeface-weight-regular: 400;
+  --md-ref-typeface-weight-medium: 500;
+  --md-ref-typeface-weight-bold: 700;
+
+  /* 字阶：tokens.md「Type scale — 30 styles」。sp → rem（÷16），字距 sp → rem（÷16）。
+     写成 font 简写 + 独立字距两个变量。 */
+  --md-sys-typescale-display-large: 400 3.5625rem/4rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-display-large-tracking: -0.0125rem;
+  --md-sys-typescale-display-medium: 400 2.8125rem/3.25rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-display-medium-tracking: 0;
+  --md-sys-typescale-display-small: 400 2.25rem/2.75rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-display-small-tracking: 0;
+  --md-sys-typescale-headline-large: 400 2rem/2.5rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-headline-large-tracking: 0;
+  --md-sys-typescale-headline-medium: 400 1.75rem/2.25rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-headline-medium-tracking: 0;
+  --md-sys-typescale-headline-small: 400 1.5rem/2rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-headline-small-tracking: 0;
+  --md-sys-typescale-title-large: 400 1.375rem/1.75rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-title-large-tracking: 0;
+  --md-sys-typescale-title-medium: 500 1rem/1.5rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-title-medium-tracking: 0.0125rem;
+  --md-sys-typescale-title-small: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-title-small-tracking: 0.00625rem;
+  --md-sys-typescale-body-large: 400 1rem/1.5rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-large-tracking: 0.03125rem;
+  --md-sys-typescale-body-medium: 400 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-medium-tracking: 0.0125rem;
+  --md-sys-typescale-body-small: 400 0.75rem/1rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-small-tracking: 0.025rem;
+  --md-sys-typescale-label-large: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-large-tracking: 0.00625rem;
+  --md-sys-typescale-label-medium: 500 0.75rem/1rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-medium-tracking: 0.03125rem;
+  --md-sys-typescale-label-small: 500 0.6875rem/1rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-small-tracking: 0.03125rem;
+
+  /* 强调字阶（M3 Expressive，2025-05）：字号行高不变，只改字重和字距。 */
+  --md-sys-typescale-emphasized-display-large: 500 3.5625rem/4rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-emphasized-display-large-tracking: 0;
+  --md-sys-typescale-emphasized-display-medium: 500 2.8125rem/3.25rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-emphasized-display-medium-tracking: 0;
+  --md-sys-typescale-emphasized-display-small: 500 2.25rem/2.75rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-emphasized-display-small-tracking: 0;
+  --md-sys-typescale-emphasized-headline-large: 500 2rem/2.5rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-emphasized-headline-large-tracking: 0;
+  --md-sys-typescale-emphasized-headline-medium: 500 1.75rem/2.25rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-emphasized-headline-medium-tracking: 0;
+  --md-sys-typescale-emphasized-headline-small: 500 1.5rem/2rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-emphasized-headline-small-tracking: 0;
+  --md-sys-typescale-emphasized-title-large: 500 1.375rem/1.75rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-emphasized-title-large-tracking: 0;
+  --md-sys-typescale-emphasized-title-medium: 700 1rem/1.5rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-emphasized-title-medium-tracking: 0.009375rem;
+  --md-sys-typescale-emphasized-title-small: 700 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-emphasized-title-small-tracking: 0.00625rem;
+  --md-sys-typescale-emphasized-body-large: 500 1rem/1.5rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-emphasized-body-large-tracking: 0.009375rem;
+  --md-sys-typescale-emphasized-body-medium: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-emphasized-body-medium-tracking: 0.015625rem;
+  --md-sys-typescale-emphasized-label-large: 700 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-emphasized-label-large-tracking: 0.00625rem;
+  --md-sys-typescale-emphasized-label-medium: 700 0.75rem/1rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-emphasized-label-medium-tracking: 0.03125rem;
+  --md-sys-typescale-emphasized-label-small: 700 0.6875rem/1rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-emphasized-label-small-tracking: 0.03125rem;
+
+  /* 圆角：tokens.md「Corner radius scale — 10 steps」。 */
+  --md-sys-shape-corner-none: 0;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-large-increased: 20px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-extra-large-increased: 32px;
+  --md-sys-shape-corner-extra-extra-large: 48px;
+  --md-sys-shape-corner-full: 9999px;
+
+  /* 高度：tokens.md 六级 0/1/3/6/8/12dp。M3 只发布 dp 值，不发布 Web 阴影；
+     设计决定：每级用两层阴影（key + ambient），偏移/模糊随 dp 增长，颜色取 shadow 角色。 */
+  --md-shadow-key: color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent);
+  --md-shadow-ambient: color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
+  --md-sys-elevation-level0: none;
+  --md-sys-elevation-level1:
+    0 1px 2px 0 var(--md-shadow-key), 0 1px 3px 1px var(--md-shadow-ambient);
+  --md-sys-elevation-level2:
+    0 1px 2px 0 var(--md-shadow-key), 0 2px 6px 2px var(--md-shadow-ambient);
+  --md-sys-elevation-level3:
+    0 1px 3px 0 var(--md-shadow-key), 0 4px 8px 3px var(--md-shadow-ambient);
+  --md-sys-elevation-level4:
+    0 2px 3px 0 var(--md-shadow-key), 0 6px 10px 4px var(--md-shadow-ambient);
+  --md-sys-elevation-level5:
+    0 4px 4px 0 var(--md-shadow-key), 0 8px 12px 6px var(--md-shadow-ambient);
+
+  /* 动效：Expressive 方案的弹簧，Web 用 tokens.md「spring → cubic-bezier + duration」换算表。
+     spatial（位置/尺寸/圆角/旋转）带回弹；effects（颜色/透明度）damping 1.0，永不过冲。 */
+  --md-sys-motion-spring-fast-spatial-duration: 350ms;
+  --md-sys-motion-spring-fast-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --md-sys-motion-spring-default-spatial-duration: 500ms;
+  --md-sys-motion-spring-default-spatial: cubic-bezier(0.38, 1.21, 0.22, 1);
+  --md-sys-motion-spring-slow-spatial-duration: 650ms;
+  --md-sys-motion-spring-slow-spatial: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+  --md-sys-motion-spring-fast-effects-duration: 150ms;
+  --md-sys-motion-spring-fast-effects: cubic-bezier(0.31, 0.94, 0.34, 1);
+  --md-sys-motion-spring-default-effects-duration: 200ms;
+  --md-sys-motion-spring-default-effects: cubic-bezier(0.34, 0.8, 0.34, 1);
+  --md-sys-motion-spring-slow-effects-duration: 300ms;
+  --md-sys-motion-spring-slow-effects: cubic-bezier(0.34, 0.88, 0.34, 1);
+
+  /* 交互状态层不透明度：component-tokens.md「State」。 */
+  --md-sys-state-hover-opacity: 0.08;
+  --md-sys-state-focus-opacity: 0.1;
+  --md-sys-state-pressed-opacity: 0.1;
+  --md-sys-state-dragged-opacity: 0.16;
+  --md-sys-state-disabled-opacity: 0.38;
+  --md-sys-scrim-opacity: 0.32; /* Scrim ContainerOpacity */
+
+  /* 布局：layout.md「Per-breakpoint spacing」。compact 边距 16dp，其余 24dp，窗格间距 24dp。 */
+  --md-layout-margin: 16px;
+  --md-layout-spacer: 24px;
+  --md-top-app-bar-height: 64px; /* AppBarSmall ContainerHeight */
+  --md-nav-rail-collapsed-width: 96px; /* NavigationRailCollapsed ContainerWidth */
+  /* NavigationRailExpanded ContainerWidthMinimum 220dp / Maximum 360dp。
+     设计决定：本站取 280px，落在令牌范围内，能放下 6 个两字中文目的地和头像信息。 */
+  --md-nav-rail-expanded-width: 280px;
+  /* 设计决定：目录侧边表单 280px（M3 侧边表单默认最大 400dp，目录不需要那么宽）。 */
+  --md-toc-width: 280px;
+  /* 设计决定：正文行宽 40em。layout.md 要求每行 40–60 个字符，中文一个字约 1em，
+     16px 正文下约 40 个汉字、70 个拉丁字符。 */
+  --md-prose-measure: 40em;
+  --md-content-max: 1040px; /* 设计决定：列表类页面内容最大宽度 */
+
+  --md-focus-ring-width: 3px; /* 设计决定：环形焦点指示器（interaction.md 要求 ring-like，未给数值） */
+  --md-focus-ring-offset: 2px;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --md-layout-margin: 24px;
+  }
+}
+
+/* 3. 基础与可访问性 -------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--md-top-app-bar-height) + 16px);
+  background: var(--md-sys-color-surface);
+  /* 中文排版：中西文之间自动留白（支持的浏览器），行首避头尾用 strict。 */
+  text-autospace: normal;
+  line-break: strict;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-kerning: normal;
+}
+
+html.has-modal-rail,
+html.has-modal-toc {
+  overflow: hidden;
+}
+@media (min-width: 1600px) {
+  html.has-modal-rail {
+    overflow: auto;
+  }
+}
+@media (min-width: 1200px) {
+  html.has-modal-toc {
+    overflow: auto;
+  }
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+
+a {
+  color: var(--md-sys-color-primary);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+::selection {
+  /* 设计决定：选区用 primary 24% 混入，保证 on-surface 文字仍可读。 */
+  background: color-mix(in srgb, var(--md-sys-color-primary) 24%, transparent);
+  color: inherit;
+}
+
+/* 焦点：键盘焦点显示环形指示器（interaction.md），颜色取 secondary（设计决定）。 */
+:focus-visible {
+  outline: var(--md-focus-ring-width) solid var(--md-sys-color-secondary);
+  outline-offset: var(--md-focus-ring-offset);
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+.md-main:focus {
+  outline: none;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.md-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.md-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.md-icon--custom {
+  display: inline-grid;
+  place-items: center;
+}
+.md-icon--custom svg {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+.md-muted {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.md-skip-link:focus-visible {
+  transform: none;
+}
+
+/* 4. 交互状态 --------------------------------------------------------------
+   状态层：用 currentColor 的 ::before 叠层，悬停 8%、键盘焦点 10%、按下 10%。
+   透明度变化走 fast effects 弹簧。 */
+
+.md-button,
+.md-icon-button,
+.md-fab,
+.md-chip,
+.md-nav-item__indicator,
+.md-list-item,
+.md-post-card,
+.md-adjacent__item,
+.md-toc__link,
+.md-pagination__page,
+.search-result,
+.code-copy {
+  position: relative;
+  isolation: isolate;
+}
+
+.md-button::before,
+.md-icon-button::before,
+.md-fab::before,
+.md-chip::before,
+.md-nav-item__indicator::before,
+.md-list-item::before,
+.md-post-card::before,
+.md-adjacent__item::before,
+.md-toc__link::before,
+.md-pagination__page::before,
+.search-result::before,
+.code-copy::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects);
+}
+
+@media (hover: hover) {
+  .md-button:hover::before,
+  .md-icon-button:hover::before,
+  .md-fab:hover::before,
+  .md-chip:hover::before,
+  .md-nav-item:hover .md-nav-item__indicator::before,
+  .md-list-item:hover::before,
+  .md-post-card:hover::before,
+  .md-adjacent__item:hover::before,
+  .md-toc__link:hover::before,
+  .md-pagination__page:hover::before,
+  .search-result:hover::before,
+  .code-copy:hover::before {
+    opacity: var(--md-sys-state-hover-opacity);
+  }
+}
+.md-button:focus-visible::before,
+.md-icon-button:focus-visible::before,
+.md-fab:focus-visible::before,
+.md-chip:focus-visible::before,
+.md-nav-item:focus-visible .md-nav-item__indicator::before,
+.md-list-item:focus-within::before,
+.md-post-card:focus-within::before,
+.md-adjacent__item:focus-visible::before,
+.md-toc__link:focus-visible::before,
+.md-pagination__page:focus-visible::before,
+.code-copy:focus-visible::before {
+  opacity: var(--md-sys-state-focus-opacity);
+}
+.md-button:active::before,
+.md-icon-button:active::before,
+.md-fab:active::before,
+.md-chip:active::before,
+.md-nav-item:active .md-nav-item__indicator::before,
+.md-list-item:active::before,
+.md-post-card:active::before,
+.md-adjacent__item:active::before,
+.md-toc__link:active::before,
+.md-pagination__page:active::before,
+.search-result:active::before,
+.code-copy:active::before {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+
+/* 5. 组件 ------------------------------------------------------------------ */
+
+/* —— 按钮（Common buttons）——
+   Small（ButtonSmall，默认）：高 40dp、左右 16dp、图标 20dp、间距 8dp、label large。
+   Medium（ButtonMedium）：高 56dp、左右 24dp、图标 24dp、间距 8dp。
+   默认圆角 full（round）；按下时圆角变方：Small → small 8dp，Medium → medium 12dp
+   （PressedContainerShape），用 fast spatial 弹簧，这是 M3E 的形状形变。 */
+.md-button {
+  --md-button-pressed-shape: var(--md-sys-shape-corner-small);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial),
+    box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+}
+.md-button .md-icon {
+  width: 20px;
+  height: 20px;
+}
+.md-button:active {
+  border-radius: var(--md-button-pressed-shape);
+}
+.md-button--medium {
+  --md-button-pressed-shape: var(--md-sys-shape-corner-medium);
+  min-height: 56px;
+  padding-inline: 24px;
+  /* 设计决定：Medium 按钮标签用 title medium（M3E 中号按钮令牌为 title medium）。 */
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+}
+.md-button--medium .md-icon {
+  width: 24px;
+  height: 24px;
+}
+/* 颜色风格：component-tokens.md「Button color mappings」 */
+.md-button--filled {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+@media (hover: hover) {
+  .md-button--filled:hover,
+  .md-button--tonal:hover {
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+}
+.md-button--tonal {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.md-button--elevated {
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-primary);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+@media (hover: hover) {
+  .md-button--elevated:hover {
+    box-shadow: var(--md-sys-elevation-level2);
+  }
+}
+.md-button--outlined {
+  /* M3E 描边按钮：on surface variant 文字、outline variant 边框 */
+  border: 1px solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.md-button--text {
+  padding-inline: 12px; /* TextButton 左右 12dp */
+}
+
+/* —— 图标按钮（IconButtonSmall：可见层 40dp，图标 24dp）——
+   外框 48×48 才是触控目标（margin 不能扩大点击盒）。状态层、描边和按下形变都画在
+   inset 4dp 的 40dp 可见层上，外框保持方形透明以免 48dp 圆角被误当成容器。 */
+.md-icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.md-icon-button::before,
+.md-icon-button::after {
+  inset: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  transition:
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+}
+.md-icon-button::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  background: transparent;
+}
+.md-icon-button:active::before,
+.md-icon-button:active::after {
+  border-radius: var(--md-sys-shape-corner-small); /* PressedContainerShape */
+}
+.md-icon-button > span:not([class]) {
+  display: inline-grid;
+}
+.md-icon-button--outlined::after {
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+.md-icon-button.is-disabled {
+  opacity: var(--md-sys-state-disabled-opacity);
+  pointer-events: none;
+}
+/* 切换图标按钮：选中后 40dp 可见层变为 tonal，圆角从 full 变成 medium 12dp */
+.md-icon-button--toggle[aria-pressed='true'] {
+  color: var(--md-sys-color-on-secondary-container);
+}
+.md-icon-button--toggle[aria-pressed='true']::after {
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-secondary-container);
+}
+.md-icon-button--toggle[aria-pressed='true']::before {
+  border-radius: var(--md-sys-shape-corner-medium);
+}
+.md-theme-icon {
+  display: inline-grid;
+}
+.md-theme-icon--light,
+.md-icon-button--toggle[aria-pressed='true'] .md-theme-icon--dark {
+  display: none;
+}
+.md-icon-button--toggle[aria-pressed='true'] .md-theme-icon--light {
+  display: inline-grid;
+}
+
+/* —— FAB（FabPrimary：56dp、圆角 large 16dp、图标 24dp、level 3，悬停 level 4）—— */
+.md-fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  box-shadow: var(--md-sys-elevation-level3);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    transform var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial);
+}
+@media (hover: hover) {
+  .md-fab:hover {
+    box-shadow: var(--md-sys-elevation-level4);
+  }
+}
+.md-fab__label {
+  display: none;
+}
+.md-fab--secondary {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.md-fab--tertiary {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+/* 导航栏里的 FAB 不抬升（navigation.md：rail 内 FAB 用 level 0 也合规；设计决定取 level 0） */
+.md-nav-rail .md-fab {
+  box-shadow: none;
+}
+
+/* 回到顶部：FAB 进出场用缩放（motion.md：FAB enter/exit = fast spatial + fade effects） */
+.md-back-to-top {
+  position: fixed;
+  z-index: 15;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.4);
+  transition:
+    opacity var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects),
+    transform var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial),
+    visibility 0s linear var(--md-sys-motion-spring-fast-spatial-duration),
+    box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+}
+.md-back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+@media (min-width: 600px) {
+  .md-back-to-top {
+    right: 24px;
+    bottom: 24px;
+  }
+}
+/* 常驻目录占右侧时，FAB 留在正文这一侧 */
+@media (min-width: 1200px) {
+  .page-post:has(.md-toc) .md-back-to-top {
+    right: calc(var(--md-toc-width) + 24px);
+  }
+}
+
+/* —— 卡片（Cards：圆角 medium 12dp）—— */
+.md-card {
+  display: block;
+  border-radius: var(--md-sys-shape-corner-medium);
+  color: var(--md-sys-color-on-surface);
+}
+.md-card--filled {
+  background: var(--md-sys-color-surface-container-highest);
+}
+.md-card--outlined {
+  background: var(--md-sys-color-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  text-decoration: none;
+}
+.md-card--elevated {
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
+/* —— 纸片（AssistChip / FilterChip：32dp、圆角 small 8dp、左右 16dp、带图标 8dp、label large）—— */
+.md-chip-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.md-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding-inline: 16px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* 可交互芯片用 outline（约 3:1）作为第二示能，不用 outline-variant */
+a.md-chip,
+.md-chip--link {
+  border-color: var(--md-sys-color-outline);
+  cursor: pointer;
+}
+span.md-chip {
+  cursor: default;
+}
+span.md-chip::before {
+  content: none;
+}
+.md-chip .md-icon {
+  width: 18px; /* 纸片图标 18dp */
+  height: 18px;
+  margin-inline-start: -8px;
+}
+.md-chip--tonal {
+  /* 已选筛选纸片配色（FilterChip selected：secondary container，无边框）用来标出分类 */
+  border-color: transparent;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+/* 设计决定：标签云纸片放大到 40dp（M3 纸片只有 32dp 一档），让分类页的点击目标更宽松。 */
+.md-chip--large {
+  min-height: 40px;
+  padding-inline-end: 12px;
+}
+
+/* —— 徽章（Badge Large：16dp 高、label small、full 圆角）——
+   设计决定：计数徽章用 tertiary / on-tertiary，而不是 M3 用于通知的 error
+   （这里是「数量」而非「提醒」）。不用 tertiary-container：label small 需要 4.5:1，
+   容器配对只保证 3:1，低计数时会显得过淡。 */
+.md-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding-inline: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-tertiary);
+  color: var(--md-sys-color-on-tertiary);
+  font: var(--md-sys-typescale-label-small);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+}
+.md-badge--large {
+  height: 24px;
+  padding-inline: 10px;
+  font: var(--md-sys-typescale-label-medium);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  vertical-align: middle;
+}
+
+/* —— 分段列表（M3E segmented list）——
+   容器圆角 large 16dp，项目圆角 extra small 4dp、间距 2dp；悬停项目圆角 medium 12dp，
+   聚焦/按下 large 16dp（形变用 fast spatial）。项目左右 16dp、上下 10dp，
+   单行 56dp、双行 72dp。容器 surface，项目 surface container（color.md list 映射）。 */
+.md-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.md-list--segmented {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: var(--md-sys-shape-corner-large);
+  overflow: hidden;
+}
+.md-list-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+  transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+    var(--md-sys-motion-spring-fast-spatial);
+}
+.md-list-item:has(.md-list-item__supporting) {
+  min-height: 72px;
+}
+@media (hover: hover) {
+  .md-list-item:hover {
+    border-radius: var(--md-sys-shape-corner-medium);
+  }
+}
+.md-list-item:focus-visible,
+.md-list-item:focus-within,
+.md-list-item:active {
+  border-radius: var(--md-sys-shape-corner-large);
+}
+.md-list--segmented > li:first-child > .md-list-item,
+.md-list--segmented > .md-list-item:first-child {
+  border-start-start-radius: var(--md-sys-shape-corner-large);
+  border-start-end-radius: var(--md-sys-shape-corner-large);
+}
+.md-list--segmented > li:last-child > .md-list-item,
+.md-list--segmented > .md-list-item:last-child {
+  border-end-start-radius: var(--md-sys-shape-corner-large);
+  border-end-end-radius: var(--md-sys-shape-corner-large);
+}
+.md-list-item:focus-visible {
+  outline-offset: -3px;
+}
+.md-list-item__leading {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.md-list-item__leading--tonal {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.md-list-item__leading--date {
+  min-width: 3.5em;
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-variant-numeric: tabular-nums;
+}
+.md-list-item__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.md-list-item__headline {
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  color: var(--md-sys-color-on-surface);
+}
+.md-list-item__supporting {
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.md-list-item__trailing {
+  display: inline-flex;
+  flex: none;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.md-list-item__link {
+  text-decoration: none;
+}
+/* 整行可点：标题链接的伪元素铺满整个列表项 */
+.md-list-item--stretched .md-list-item__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.md-list-item--stretched .md-list-item__link:focus-visible {
+  outline: none;
+}
+.md-list-item--stretched:has(.md-list-item__link:focus-visible) {
+  outline: var(--md-focus-ring-width) solid var(--md-sys-color-secondary);
+  outline-offset: -3px;
+  border-radius: var(--md-sys-shape-corner-large);
+}
+.md-list-item--stretched .md-list-item__trailing {
+  position: relative;
+  z-index: 1;
+}
+
+/* —— 分页 ——
+   设计决定：M3 没有分页组件，这里按「连接按钮组」（ButtonGroupConnected）来做：
+   页码是 40dp 方形按钮，内侧圆角 small 8dp，选中项变 full 圆角 + secondary container。 */
+.md-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 32px;
+}
+.md-pagination__pages {
+  display: flex;
+  align-items: center;
+  gap: 2px; /* ButtonGroupConnected BetweenSpace 2dp */
+}
+.md-pagination__page {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding-inline: 8px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+    var(--md-sys-motion-spring-fast-spatial);
+}
+.md-pagination__pages > :first-child {
+  border-start-start-radius: var(--md-sys-shape-corner-full);
+  border-end-start-radius: var(--md-sys-shape-corner-full);
+}
+.md-pagination__pages > :last-child {
+  border-start-end-radius: var(--md-sys-shape-corner-full);
+  border-end-end-radius: var(--md-sys-shape-corner-full);
+}
+.md-pagination__page.is-selected {
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font: var(--md-sys-typescale-emphasized-label-large);
+  letter-spacing: var(--md-sys-typescale-emphasized-label-large-tracking);
+}
+.md-pagination__ellipsis {
+  min-width: 24px;
+  text-align: center;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* —— 提示块 ——
+   设计决定：M3 没有 callout 组件。用 surface container high + 前置图标，警告用
+   tertiary container（M3 把 error 留给错误）。圆角 medium 12dp，同卡片。 */
+.md-notice {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+.md-notice--warning {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+.md-notice__icon {
+  display: inline-grid;
+  flex: none;
+}
+.md-notice__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.md-notice__title {
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+}
+.md-notice__text {
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+.md-notice code {
+  font-family: var(--md-ref-typeface-mono);
+  font-size: 0.92em;
+}
+.md-notice .md-button--outlined {
+  border-color: currentColor;
+  color: inherit;
+}
+
+/* —— 空状态 —— */
+.md-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 64px 16px;
+  text-align: center;
+}
+.md-empty-state__art {
+  display: inline-grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 16px;
+  clip-path: url(#md-shape-cookie12);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.md-empty-state__title {
+  font: var(--md-sys-typescale-title-large);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  color: var(--md-sys-color-on-surface);
+}
+.md-empty-state__text {
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 6. 布局与断点 ------------------------------------------------------------
+   断点（layout.md）：compact <600 · medium 600–839 · expanded 840–1199 ·
+   large 1200–1599 · extra-large ≥1600。 */
+
+.md-scaffold__body {
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.md-scaffold__panes {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: calc(var(--md-content-max) + 2 * var(--md-layout-margin));
+  margin-inline: auto;
+  padding-inline: var(--md-layout-margin);
+  padding-bottom: 48px;
+}
+
+.md-main {
+  min-width: 0;
+}
+
+/* —— 顶部应用栏（AppBar / AppBarSmall）—— */
+.md-top-app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  height: var(--md-top-app-bar-height);
+  padding-inline: 4px; /* LeadingSpace / TrailingSpace 4dp */
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects),
+    border-color var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects);
+}
+.md-top-app-bar.is-scrolled {
+  /* 滚动态：仅换 surface-container（bars.md 取代旧的 OnScrollContainerElevation）。
+     1dp outline-variant 底边是分隔，不是投影。 */
+  background: var(--md-sys-color-surface-container);
+  border-bottom-color: var(--md-sys-color-outline-variant);
+}
+.md-top-app-bar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding-inline: 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+}
+/* 站标花瓣色：三片结构瓣比浅杏、浅沙略深，但比上一版 #E2C0A4 / #D4B396 再浅一阶
+   （浅色 #ECC9AD，深色 #D9B79B，均为不透明实色，不用透明度）。其余两色仍走浅杏与浅沙。圆心镂空。 */
+:root,
+:root[data-theme='light'] {
+  --md-logo-deep: #ECC9AD;
+  --md-logo-blush: var(--md-sys-color-tertiary-fixed); /* #FFDCBF */
+  --md-logo-sand: var(--md-sys-color-primary-fixed); /* #F9DEC8 */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --md-logo-deep: #D9B79B;
+    --md-logo-blush: var(--md-sys-color-tertiary-fixed-dim); /* #E2C0A4 */
+    --md-logo-sand: var(--md-sys-color-primary-fixed); /* #F9DEC8 */
+  }
+}
+:root[data-theme='dark'] {
+  --md-logo-deep: #D9B79B;
+  --md-logo-blush: var(--md-sys-color-tertiary-fixed-dim); /* #E2C0A4 */
+  --md-logo-sand: var(--md-sys-color-primary-fixed); /* #F9DEC8 */
+}
+.md-logo {
+  width: 32px; /* AppBar AvatarSize 32dp */
+  height: 32px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.md-logo__petals {
+  isolation: isolate; /* blend petals with each other, not the app bar */
+}
+.md-logo__petal {
+  mix-blend-mode: multiply;
+}
+.md-logo__petal--deep {
+  fill: var(--md-logo-deep);
+}
+.md-logo__petal--blush {
+  fill: var(--md-logo-blush);
+}
+.md-logo__petal--sand {
+  fill: var(--md-logo-sand);
+}
+.md-top-app-bar__title {
+  font: var(--md-sys-typescale-title-large); /* 顶部应用栏标题 = title（typography.md） */
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+}
+.md-top-app-bar__actions {
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+/* —— 导航栏（navigation rail）——
+   基础样式即「展开态」：compact 抽屉、medium–large 的模态展开、extra-large 常驻展开共用。
+   NavigationRailExpanded：ModalContainerShape CornerLarge（作用在后缘两角）、
+   ModalContainerElevation level 2、TopSpace 44dp；容器色 surface container（color.md 导航区域）。 */
+.md-nav-rail {
+  position: fixed;
+  z-index: 40;
+  inset-block: 0;
+  /* 进场用 default spatial 弹簧会向内过冲；左侧多留 32px 实体，过冲时不露缝（设计决定）。 */
+  inset-inline-start: -32px;
+  display: flex;
+  flex-direction: column;
+  width: calc(min(var(--md-nav-rail-expanded-width), 100vw - 56px) + 32px);
+  padding: 44px 12px 24px 44px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  border-start-end-radius: var(--md-sys-shape-corner-large);
+  border-end-end-radius: var(--md-sys-shape-corner-large);
+  box-shadow: var(--md-sys-elevation-level2);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial),
+    visibility 0s linear var(--md-sys-motion-spring-default-spatial-duration);
+}
+.md-nav-rail.is-open {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial),
+    visibility 0s;
+}
+.md-nav-rail__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 4px;
+  padding-inline: 4px;
+}
+.md-nav-rail__menu-open,
+.md-nav-rail__menu-closed {
+  display: inline-flex;
+}
+.md-nav-rail__menu-closed {
+  display: none;
+}
+/* 展开态搜索按钮是扩展 FAB（ExtendedFabSmall：56dp、leading/trailing 16dp、间距 8dp）。
+   设计决定：仍拉满侧边栏内宽，但左右再各留 8dp（加上栏 12dp 与 header 4dp，可见边距共 24dp，
+   对齐 ≥600 的 layout margin）。内容用 flex-start 左对齐，不再按典型 FAB 居中。 */
+.md-nav-rail__fab {
+  align-self: stretch;
+  justify-content: flex-start;
+  width: auto;
+  box-sizing: border-box;
+  gap: 8px;
+  margin-top: 4px;
+  margin-inline: 8px;
+  padding-inline: 16px;
+  text-align: start;
+}
+.md-nav-rail__fab .md-fab__label {
+  display: inline;
+}
+.md-nav-rail__profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 4px 8px;
+}
+.md-nav-rail__avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  box-sizing: border-box;
+  /* 设计决定：头像图相对 cookie 底色内缩 6dp（spacing 嵌套单位 0.75×space100），
+     让 tertiary 底色沿造型边缘露出一圈；外轮廓仍是 56dp。 */
+  padding: 6px;
+  clip-path: url(#md-shape-cookie12); /* 头像遮罩用形状库（shape.md：avatar masking） */
+  /* 纸质配色下 primary-container 与导航栏 surface-container 过近，改用 tertiary 保证底色能分开。 */
+  background: var(--md-sys-color-tertiary);
+}
+.md-nav-rail__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: url(#md-shape-cookie12);
+}
+.md-nav-rail__name {
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  color: var(--md-sys-color-on-surface);
+}
+.md-nav-rail__motto {
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.md-nav-rail__items {
+  display: flex;
+  flex-direction: column;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* 展开态目的地（NavigationRailHorizontalItem）：指示器高 56dp、前缘 16dp、图标文字 8dp、
+   CornerFull。选中 secondary container / on secondary container，未选中 on surface variant。 */
+.md-nav-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  /* 展开态：指示器铺满整行，标签从 16dp + 24dp 图标 + 8dp 间距处开始 */
+  padding-inline: 48px 16px;
+  color: var(--md-sys-color-on-surface-variant);
+  text-decoration: none;
+  outline: none;
+}
+.md-nav-item__indicator {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-inline: 16px;
+  border-radius: var(--md-sys-shape-corner-full);
+  transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects);
+}
+.md-nav-item__label {
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+}
+.md-nav-item.is-active {
+  color: var(--md-sys-color-on-secondary-container);
+}
+.md-nav-item.is-active .md-nav-item__indicator {
+  background: var(--md-sys-color-secondary-container);
+}
+.md-nav-item__icon--filled {
+  display: none;
+}
+.md-nav-item.is-active .md-nav-item__icon--filled {
+  display: block;
+}
+.md-nav-item.is-active .md-nav-item__icon--outlined {
+  display: none;
+}
+.md-nav-item.is-active .md-nav-item__label {
+  /* 选中项用强调字阶（typography.md：selection / selected list items） */
+  font: var(--md-sys-typescale-emphasized-label-large);
+  letter-spacing: var(--md-sys-typescale-emphasized-label-large-tracking);
+}
+.md-nav-item:focus-visible .md-nav-item__indicator {
+  outline: var(--md-focus-ring-width) solid var(--md-sys-color-secondary);
+  outline-offset: var(--md-focus-ring-offset);
+}
+.md-nav-rail__footer {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding: 24px 4px 0;
+}
+
+@media (max-width: 599.98px) {
+  /* compact：搜索留在顶部应用栏；主题与 RSS 放在模态导航栏页脚，避免应用栏超过 2 个尾部操作 */
+  .md-nav-rail__fab {
+    display: none;
+  }
+}
+
+/* medium–large：收起的导航栏常驻（NavigationRailCollapsed：宽 96dp、TopSpace 44dp、
+   ItemVerticalSpace 4dp；竖排目的地 NavigationRailVerticalItem：指示器 56×32dp、
+   图标文字 4dp、标签 label medium；HeaderSpaceMinimum 40dp）。 */
+@media (min-width: 600px) and (max-width: 1599.98px) {
+  .md-nav-rail:not(.is-open) {
+    width: var(--md-nav-rail-collapsed-width);
+    padding: 44px 0 24px;
+    align-items: center;
+    overflow: visible;
+    border-radius: 0; /* ContainerShape CornerNone */
+    box-shadow: none; /* ContainerElevation level 0 */
+  }
+  .md-nav-rail:not(.is-open) .md-nav-rail__header {
+    align-items: center;
+    padding: 0;
+  }
+  .md-nav-rail:not(.is-open) .md-nav-rail__menu-closed {
+    display: inline-flex;
+  }
+  .md-nav-rail:not(.is-open) .md-nav-rail__menu-open {
+    display: none;
+  }
+  /* 设计决定：收起栏边距用 NavigationRailVerticalItem Leading/TrailingSpace 16dp
+     （亦为 extended FAB 的推荐外边距），按钮约 64×56，比原先 8dp 边距更疏；图标仍居中。 */
+  .md-nav-rail:not(.is-open) .md-nav-rail__fab {
+    justify-content: center;
+    width: auto;
+    margin-inline: 16px;
+    padding: 0;
+    border-radius: var(--md-sys-shape-corner-large);
+  }
+  .md-nav-rail:not(.is-open) .md-fab__label,
+  .md-nav-rail:not(.is-open) .md-nav-rail__profile {
+    display: none;
+  }
+  .md-nav-rail:not(.is-open) .md-nav-rail__items {
+    width: 100%;
+    margin-top: 40px;
+    gap: 4px;
+  }
+  .md-nav-rail:not(.is-open) .md-nav-item {
+    flex-direction: column;
+    gap: 4px;
+    height: auto;
+    padding: 4px 0;
+  }
+  .md-nav-rail:not(.is-open) .md-nav-item__indicator {
+    position: relative;
+    z-index: auto;
+    inset: auto;
+    justify-content: center;
+    width: 56px;
+    height: 32px;
+    padding: 0;
+  }
+  .md-nav-rail:not(.is-open) .md-nav-item__label {
+    font: var(--md-sys-typescale-label-medium);
+    letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+    text-align: center;
+  }
+  .md-nav-rail:not(.is-open) .md-nav-item.is-active {
+    /* 竖排选中标签颜色为 secondary（navigation.md：M3E 变更） */
+    color: var(--md-sys-color-secondary);
+  }
+  .md-nav-rail:not(.is-open) .md-nav-item.is-active .md-nav-item__indicator {
+    color: var(--md-sys-color-on-secondary-container);
+  }
+  .md-nav-rail:not(.is-open) .md-nav-item.is-active .md-nav-item__label {
+    font: var(--md-sys-typescale-emphasized-label-medium);
+    letter-spacing: var(--md-sys-typescale-emphasized-label-medium-tracking);
+  }
+  .md-nav-rail:not(.is-open) .md-nav-rail__footer {
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0 0;
+  }
+  /* 模态展开：宽度变化属于 spatial（motion.md：expanded navigation rail = default spatial） */
+  .md-nav-rail.is-open {
+    width: var(--md-nav-rail-expanded-width);
+    padding-inline-start: 12px;
+  }
+  .md-nav-rail.is-open .md-nav-item__label {
+    animation: md-fade-in var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects);
+  }
+}
+
+/* 设计决定：medium/expanded（600–1199）把目的地组垂直居中；菜单与 FAB 仍靠上、页脚靠下。
+   1200–1599 的收起栏保持顶对齐。 */
+@media (min-width: 600px) and (max-width: 1199.98px) {
+  .md-nav-rail:not(.is-open) .md-nav-rail__items {
+    margin-block: auto;
+  }
+}
+
+@media (min-width: 600px) {
+  .md-scaffold__body {
+    margin-inline-start: var(--md-nav-rail-collapsed-width);
+  }
+  .md-top-app-bar {
+    padding-inline-start: 12px;
+  }
+  .md-top-app-bar__nav,
+  .md-top-app-bar__compact-only {
+    display: none;
+  }
+  .md-nav-rail {
+    inset-inline-start: 0;
+    transform: none;
+    visibility: visible;
+    transition:
+      width var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial),
+      box-shadow var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects);
+  }
+}
+
+/* extra-large：常驻展开导航栏（standard expanded rail），不需要菜单按钮和遮罩 */
+@media (min-width: 1600px) {
+  .md-scaffold__body {
+    margin-inline-start: var(--md-nav-rail-expanded-width);
+  }
+  .md-nav-rail {
+    width: var(--md-nav-rail-expanded-width);
+    padding-inline-start: 12px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .md-nav-rail__menu {
+    display: none;
+  }
+}
+
+/* —— 遮罩（Scrim ContainerOpacity 0.32）—— */
+.md-scrim {
+  position: fixed;
+  z-index: 35;
+  inset: 0;
+  background: var(--md-sys-color-scrim);
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects);
+}
+.md-scrim.is-visible {
+  opacity: var(--md-sys-scrim-opacity);
+}
+.md-scrim[hidden] {
+  display: none;
+}
+
+/* —— 页脚 —— */
+.md-footer {
+  padding: 24px var(--md-layout-margin) calc(24px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--md-sys-color-outline-variant); /* Divider：outline variant 1dp */
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-small);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  text-align: center;
+}
+.md-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  max-width: var(--md-content-max);
+  margin-inline: auto;
+}
+.md-footer a {
+  color: inherit;
+}
+
+/* —— 线性进度指示器（M3E LinearProgressIndicator）——
+   轨道高 4dp，激活段 primary、轨道 secondary container，二者间隔 4dp，
+   轨道末端 4dp 的停止点（stop indicator，primary）。用作文章阅读进度。 */
+.md-linear-progress {
+  display: flex;
+  height: 4px;
+  pointer-events: none;
+}
+.md-linear-progress__active {
+  flex: none;
+  width: calc(var(--progress, 0) * 100%);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+}
+.md-linear-progress__track {
+  position: relative;
+  flex: 1;
+  margin-inline-start: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+}
+.md-linear-progress__track::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+}
+.md-reading-progress {
+  position: fixed;
+  z-index: 30;
+  inset: 0 0 auto;
+}
+.md-reading-progress[style*='--progress: 0;'] .md-linear-progress__track,
+.md-reading-progress[style$='--progress: 0'] .md-linear-progress__track {
+  margin-inline-start: 0;
+}
+
+/* —— 加载指示器（M3E LoadingIndicator：容器 48dp、形状 38dp、primary）——
+   设计决定：M3 的形状序列形变（7 种形状）在纯 CSS 里用 border-radius 关键帧 + 旋转近似。 */
+.md-loading-indicator {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+.md-loading-indicator__shape {
+  width: 38px;
+  height: 38px;
+  background: var(--md-sys-color-primary);
+  animation: md-loading-morph 2.4s linear infinite;
+}
+@keyframes md-loading-morph {
+  0% {
+    border-radius: 50%;
+    transform: rotate(0deg) scale(0.9);
+  }
+  25% {
+    border-radius: 30% 70% 30% 70% / 30% 30% 70% 70%;
+    transform: rotate(90deg) scale(1);
+  }
+  50% {
+    border-radius: 20%;
+    transform: rotate(180deg) scale(0.85);
+  }
+  75% {
+    border-radius: 50% 20% 50% 20%;
+    transform: rotate(270deg) scale(1);
+  }
+  100% {
+    border-radius: 50%;
+    transform: rotate(360deg) scale(0.9);
+  }
+}
+
+/* —— 搜索视图（SearchView）——
+   compact：全屏（FullScreenContainerShape 0、FullScreenHeaderContainerHeight 72dp）；
+   ≥600：停靠式（DockedContainerShape extra large 28dp、DockedHeaderContainerHeight 56dp）。
+   容器 surface container high（SearchView ContainerColor）。 */
+.md-search {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  flex-direction: column;
+  overflow: hidden;
+}
+.md-search[open] {
+  display: flex;
+  animation:
+    md-search-in var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial),
+    md-fade-in var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects);
+}
+.md-search.is-closing {
+  animation: md-fade-out var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects) forwards;
+}
+.md-search::backdrop {
+  background: color-mix(
+    in srgb,
+    var(--md-sys-color-scrim) calc(var(--md-sys-scrim-opacity) * 100%),
+    transparent
+  );
+  animation: md-fade-in var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects);
+}
+.md-search.is-closing::backdrop {
+  animation: md-fade-out var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects) forwards;
+}
+@keyframes md-search-in {
+  from {
+    transform: translateY(-16px) scale(0.98);
+  }
+}
+.md-search__header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 72px;
+  padding-inline: 4px 16px;
+}
+.md-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-body-large); /* SearchView InputText = body large */
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  outline: none;
+}
+.md-search__input::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+}
+.md-search__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.md-search__hint {
+  display: none;
+  gap: 4px;
+}
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 6px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-medium);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font-family: var(--md-ref-typeface-mono);
+}
+.md-search__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px 4px;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-medium);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+}
+.md-search:not(:has(.search-result)) .md-search__meta {
+  padding: 32px 16px 40px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.md-search__status[data-state='error'] {
+  color: var(--md-sys-color-error);
+}
+.md-search__count {
+  font-variant-numeric: tabular-nums;
+}
+.md-search__loading {
+  display: none;
+  place-items: center;
+  padding: 24px;
+}
+.md-search:has(.md-search__list[aria-busy='true']) .md-search__loading {
+  display: grid;
+}
+.md-search__list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding: 8px 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.md-search__list:empty {
+  padding: 0;
+}
+.search-result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+  transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+    var(--md-sys-motion-spring-fast-spatial);
+}
+.search-result:first-child {
+  border-start-start-radius: var(--md-sys-shape-corner-large);
+  border-start-end-radius: var(--md-sys-shape-corner-large);
+}
+.search-result:last-child {
+  border-end-start-radius: var(--md-sys-shape-corner-large);
+  border-end-end-radius: var(--md-sys-shape-corner-large);
+}
+.search-result.is-active {
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.search-result-title {
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+}
+.search-result-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.search-result.is-active .search-result-excerpt,
+.search-result.is-active .search-result-meta {
+  color: inherit;
+}
+.search-result-meta {
+  font: var(--md-sys-typescale-label-small);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.search-result mark {
+  border-radius: 2px;
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+.md-search__foot {
+  display: none;
+  gap: 16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-small);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+}
+.md-search__foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+@media (min-width: 600px) {
+  .md-search {
+    inset: 10vh 0 auto;
+    width: min(720px, calc(100vw - 48px));
+    height: auto;
+    max-height: min(640px, 80vh);
+    margin-inline: auto;
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    box-shadow: var(--md-sys-elevation-level3);
+  }
+  .md-search__header {
+    height: 56px;
+  }
+  .md-search__hint,
+  .md-search__foot {
+    display: flex;
+  }
+  .md-search__input {
+    padding-inline-end: 5.5rem; /* 给 Ctrl+K 徽章让出位置，避免占位符被裁切 */
+  }
+  .md-search:not(:has(.search-result)) .md-search__foot-select {
+    display: none;
+  }
+}
+
+/* —— 目录（Sheets）——
+   ≥1200：标准侧边表单（StandardSideSheet，level 0，常驻在正文右侧）；
+   600–1199：模态侧边表单（ModalSideSheet：圆角 large 16dp 作用在前缘两角、level 1）；
+   compact：模态底部表单（BottomSheet：圆角 extra large 28dp 顶部两角、拖动柄 32×4dp、level 1）。
+   模态容器 surface container low；≥1200 标准侧边表单用 surface。 */
+.md-toc {
+  position: fixed;
+  z-index: 40;
+  inset: auto 0 -32px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(50vh + 32px);
+  /* 可见高度上限 50vh；底部多出 32px 实体吸收 default spatial 弹簧的过冲（设计决定） */
+  padding: 0 0 calc(32px + 16px + env(safe-area-inset-bottom));
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface-variant);
+  border-start-start-radius: var(--md-sys-shape-corner-extra-large);
+  border-start-end-radius: var(--md-sys-shape-corner-extra-large);
+  box-shadow: var(--md-sys-elevation-level1);
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial),
+    visibility 0s linear var(--md-sys-motion-spring-default-spatial-duration);
+}
+.md-toc.is-open {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial),
+    visibility 0s;
+}
+.md-toc__handle {
+  flex: none;
+  width: 32px;
+  height: 48px; /* 触控目标：上下各 22dp + 4dp 可见条 */
+  margin: 0 auto;
+  padding: 22px 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  box-sizing: border-box;
+}
+.md-toc__handle::after {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 40%, transparent);
+}
+.md-toc__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 8px 24px;
+}
+.md-toc__title {
+  font: var(--md-sys-typescale-title-large);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  color: var(--md-sys-color-on-surface);
+}
+.md-toc__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.md-toc__link {
+  display: block;
+  padding: 10px 16px;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  text-decoration: none;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects);
+}
+.md-toc__link--nested {
+  padding-inline-start: 32px;
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+.md-toc__link.is-active {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-weight: 700;
+}
+
+@media (min-width: 600px) and (max-width: 1199.98px) {
+  .md-toc {
+    inset: 0 -32px 0 auto;
+    width: calc(min(var(--md-toc-width), 100vw - 56px) + 32px);
+    max-height: none;
+    padding: 8px 32px 24px 0;
+    border-radius: 0;
+    border-start-start-radius: var(--md-sys-shape-corner-large);
+    border-end-start-radius: var(--md-sys-shape-corner-large);
+    transform: translateX(100%);
+  }
+  .md-toc__handle {
+    display: none;
+  }
+  .md-toc__head {
+    padding-block: 16px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .md-scaffold__panes.has-toc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--md-toc-width);
+    gap: var(--md-layout-spacer);
+    max-width: calc(
+      var(--md-content-max) + var(--md-toc-width) + var(--md-layout-spacer) + 2 *
+        var(--md-layout-margin)
+    );
+  }
+  .md-toc {
+    position: sticky;
+    z-index: auto;
+    top: calc(var(--md-top-app-bar-height) + 16px);
+    inset-inline: auto;
+    bottom: auto;
+    align-self: start;
+    max-height: calc(100vh - var(--md-top-app-bar-height) - 32px);
+    margin-top: 24px;
+    padding: 8px 0 16px;
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface);
+    box-shadow: none;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+  .md-toc__handle,
+  .md-toc__close,
+  .md-top-app-bar__toc {
+    display: none;
+  }
+  .md-toc__head {
+    padding: 8px 16px 8px 28px;
+  }
+  .md-toc__title {
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-tracking);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+}
+
+/* —— 页头与分节 —— */
+.md-page-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 24px 0 32px;
+}
+.md-page-header__back {
+  margin-inline-start: -12px;
+  margin-bottom: 8px;
+}
+.md-page-header__overline,
+.md-hero__overline {
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  color: var(--md-sys-color-primary);
+}
+.md-page-header__title {
+  font: var(--md-sys-typescale-headline-large);
+  letter-spacing: var(--md-sys-typescale-headline-large-tracking);
+  color: var(--md-sys-color-on-surface);
+  text-wrap: balance;
+}
+.md-page-header__sub {
+  max-width: var(--md-prose-measure);
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+}
+@media (min-width: 840px) {
+  .md-page-header {
+    padding: 40px 0 40px;
+  }
+  .md-page-header__title {
+    /* 页面标题用强调 display small，给列表页一个清晰的编辑式层级 */
+    font: var(--md-sys-typescale-emphasized-display-small);
+    letter-spacing: var(--md-sys-typescale-emphasized-display-small-tracking);
+  }
+}
+
+.md-section + .md-section {
+  margin-top: 48px;
+}
+.md-hero + .md-section {
+  /* 欢迎卡片和下方「最新文章」标题之间补上与章节间距一致的 48dp，避免标题贴住大圆角底部。 */
+  margin-top: 48px;
+}
+.md-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.md-section__title {
+  font: var(--md-sys-typescale-headline-small);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+  color: var(--md-sys-color-on-surface);
+}
+.md-section__head .md-button {
+  margin-inline-end: -12px;
+}
+
+.md-section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.md-section-header__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.md-section-header__title {
+  font: var(--md-sys-typescale-title-large);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  color: var(--md-sys-color-on-surface);
+}
+.md-section-header__sub {
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 7. 页面 ------------------------------------------------------------------ */
+
+/* —— 首页 hero（hero moment 之一）——
+   形状：MD3E 形状库（shape.md）的 Flower、Clover4、Pill 做空间组合，有机与几何对照
+   （expressive-tactics.md：variety of shapes / mix round and square）；
+   颜色：压在卡片上的形状只用 tertiary（与 primary-container 约 5:1），
+   surface 只作为花形内部的错位色块（tactics：hierarchy with surface tones），
+   避免 surface / tertiary-container 再次与卡片底混在一起；
+   同色形状之间留缝，避免并成一块（tactics：without contrast, elements blend）；
+   排版：强调 display 标题；动效：入场与悬停用 slow spatial 弹簧
+   （motion.md：hero moment 用 expressive / slow spatial；2.5D 分层旋转）。
+   卡片圆角 extra large 28dp，expanded 起放大到 extra extra large 48dp（shape.md：大容器用大圆角）。 */
+.md-hero {
+  display: grid;
+  gap: 32px;
+  margin-top: 8px;
+  padding: 32px 24px;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  overflow: hidden;
+}
+.md-hero__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  animation:
+    md-rise-in var(--md-sys-motion-spring-slow-spatial-duration)
+      var(--md-sys-motion-spring-slow-spatial) both,
+    md-fade-in var(--md-sys-motion-spring-slow-effects-duration)
+      var(--md-sys-motion-spring-slow-effects) both;
+}
+.md-hero__overline {
+  color: inherit;
+  opacity: 0.85;
+}
+.md-hero__title {
+  font: var(--md-sys-typescale-emphasized-display-small);
+  letter-spacing: var(--md-sys-typescale-emphasized-display-small-tracking);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.md-hero__motto {
+  max-width: 32em;
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+}
+.md-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+/* 第二按钮描在 primary-container 上：用 on-primary-container 保证浅色/深色都有对比 */
+.md-hero .md-button--outlined {
+  border-color: var(--md-sys-color-on-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+.md-hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+.md-hero__stats strong {
+  font: var(--md-sys-typescale-emphasized-title-large);
+  letter-spacing: var(--md-sys-typescale-emphasized-title-large-tracking);
+  font-variant-numeric: tabular-nums;
+  margin-inline-end: 2px;
+}
+.md-hero__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(220px, 60vw);
+  aspect-ratio: 1;
+}
+/* 设计决定：三枚形状库图形（Flower / Clover4 / Pill）用 tertiary 压在卡片上
+   （浅色约 5:1，深色约 5.5:1），彼此留缝以免同色重叠并轮廓。
+   花形内部的 surface 圆块大幅度错开，做 2.5D 色调层次，而不是同心印章。
+   Pill 用 shape 令牌的 full 圆角（形状库 Pill）。 */
+.md-hero__flower,
+.md-hero__clover,
+.md-hero__pill {
+  position: absolute;
+  background: var(--md-sys-color-tertiary);
+  transition: rotate var(--md-sys-motion-spring-slow-spatial-duration)
+    var(--md-sys-motion-spring-slow-spatial);
+}
+.md-hero__flower {
+  top: 14%;
+  left: 8%;
+  width: 64%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  clip-path: url(#md-shape-flower);
+  rotate: -12deg;
+  animation:
+    md-shape-in var(--md-sys-motion-spring-slow-spatial-duration)
+      var(--md-sys-motion-spring-slow-spatial) 80ms both,
+    md-fade-in var(--md-sys-motion-spring-slow-effects-duration)
+      var(--md-sys-motion-spring-slow-effects) 80ms both;
+}
+.md-hero__facet {
+  position: absolute;
+  top: -22%;
+  left: -28%;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface);
+  animation:
+    md-fade-in var(--md-sys-motion-spring-slow-effects-duration)
+      var(--md-sys-motion-spring-slow-effects) 200ms both;
+}
+.md-hero__clover {
+  top: 2%;
+  left: 70%;
+  width: 28%;
+  aspect-ratio: 1;
+  clip-path: url(#md-shape-clover4);
+  rotate: 16deg;
+  animation:
+    md-shape-in var(--md-sys-motion-spring-slow-spatial-duration)
+      var(--md-sys-motion-spring-slow-spatial) 160ms both,
+    md-fade-in var(--md-sys-motion-spring-slow-effects-duration)
+      var(--md-sys-motion-spring-slow-effects) 160ms both;
+}
+.md-hero__pill {
+  top: 78%;
+  left: 4%;
+  width: 46%;
+  height: 16%;
+  border-radius: var(--md-sys-shape-corner-full);
+  rotate: 14deg;
+  animation:
+    md-shape-in var(--md-sys-motion-spring-slow-spatial-duration)
+      var(--md-sys-motion-spring-slow-spatial) 240ms both,
+    md-fade-in var(--md-sys-motion-spring-slow-effects-duration)
+      var(--md-sys-motion-spring-slow-effects) 240ms both;
+}
+@media (hover: hover) {
+  /* 设计决定：悬停时各层反向轻转，形成 shape.md 所说的 2.5D 层次，幅度保持克制。 */
+  .md-hero:hover .md-hero__flower {
+    rotate: 2deg;
+  }
+  .md-hero:hover .md-hero__clover {
+    rotate: -8deg;
+  }
+  .md-hero:hover .md-hero__pill {
+    rotate: 22deg;
+  }
+}
+@media (min-width: 840px) {
+  .md-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 48px;
+    margin-top: 16px;
+    padding: 56px;
+    border-radius: var(--md-sys-shape-corner-extra-extra-large);
+  }
+  .md-hero__title {
+    font: var(--md-sys-typescale-emphasized-display-large);
+    letter-spacing: var(--md-sys-typescale-emphasized-display-large-tracking);
+  }
+  .md-hero__art {
+    width: 280px;
+  }
+}
+
+/* compact：欢迎卡片保持卡片造型（extra-large 28dp 圆角、窗格 16dp 左右边距、
+   应用栏下沿 8dp 间隙、内边距 32×24），同时仍占满首屏：高度为 100svh 减去应用栏、
+   上 8dp 和下 16dp（与左右边距同一档 spacing）。「最新文章」仍从下一屏开始。≥600 布局不变。 */
+@media (max-width: 599.98px) {
+  .page-home .md-hero {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+    container-type: size;
+    box-sizing: border-box;
+    /* 上 8dp（原 margin-top）+ 下 16dp（与左右边距对齐）= 24dp，与应用栏 64dp 一起从 svh 里扣掉。 */
+    height: calc(100vh - var(--md-top-app-bar-height) - 24px);
+    height: calc(100svh - var(--md-top-app-bar-height) - 24px);
+  }
+  .page-home .md-hero__art {
+    align-self: center;
+    /* 设计决定：取消 260px / 62vw 上限，改按内容盒宽度拉满，并用 100cqh 减去
+       约 20rem 的标题区和间距，让装饰吃掉标题与卡片底之间的空档；短屏仍可收缩。 */
+    width: min(100%, max(0px, calc(100cqh - 20rem)));
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+@media (max-width: 599.98px) and (max-height: 500px) {
+  .page-home .md-hero {
+    gap: 16px;
+    padding: 16px 24px;
+  }
+  .page-home .md-hero__actions,
+  .page-home .md-hero__stats {
+    margin-top: 4px;
+  }
+  .page-home .md-hero__art {
+    width: min(160px, 50vw, max(0px, calc(100cqh - 18rem)));
+  }
+}
+
+/* —— 文章卡片网格 ——
+   卡片间距最多 8dp（cards.md）；左右内边距 16dp；圆角 medium 12dp，
+   悬停可形变到 large 16dp（fast spatial）并升到 HoverContainerElevation level 1（effects）。 */
+.md-post-grid {
+  display: grid;
+  gap: 8px;
+  align-items: stretch;
+}
+/* 文章列表在所有断点都保持单列。
+   设计决定：头图卡片一律横向并排（先导边媒体 + 正文），宽屏也不再上下叠放、
+   不再分成两列。内容区上限 1040px，两列横向卡片会把标题和摘要压得过窄。 */
+.md-post-card {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+  padding: 16px;
+  transition:
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial),
+    box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+}
+@media (hover: hover) {
+  .md-post-card:hover {
+    border-radius: var(--md-sys-shape-corner-large);
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+}
+.md-post-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-medium);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+}
+.md-post-card__title {
+  font: var(--md-sys-typescale-title-large);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  color: var(--md-sys-color-on-surface);
+  text-wrap: pretty;
+}
+.md-post-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+/* 整张卡片可点：标题链接伪元素铺满卡片。芯片是非交互文本，不再抬到点击层之上。 */
+.md-post-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.md-post-card__link:focus-visible {
+  outline: none;
+}
+.md-post-card:has(.md-post-card__link:focus-visible) {
+  outline: var(--md-focus-ring-width) solid var(--md-sys-color-secondary);
+  outline-offset: var(--md-focus-ring-offset);
+}
+.md-post-card__excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  flex: none;
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+  text-overflow: ellipsis;
+  overflow-wrap: break-word;
+}
+.md-post-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1 1 auto;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.md-post-card .md-chip-set {
+  /* 头图比文字高时，把芯片推到正文列底部；body 的 8dp gap 仍是最小间距。 */
+  margin-block-start: auto;
+}
+/* —— 文章头图（统一先导边、横向并排）——
+   列表：supporting visuals 放在行的 leading edge，同一集合格式一致，
+   不要把视觉元素放在行中央（containment.md Lists）。
+   卡片：label 起始对齐；左右内边距 16dp；圆角 medium 12dp，由 overflow 裁切。
+   所有断点都是单列横向卡片：头图在 DOM 首格，文字在一侧。
+   CSS Grid 跟随 direction，RTL 时首格在右侧，即先导边。
+   宽屏也不改成上图下文，也不按奇偶对调左右。
+   无头图的卡片保持通栏文字，不留空图槽。
+   列表里每张卡片同一套表面、标题和芯片。 */
+.md-post-card--cover {
+  display: grid;
+  /* 设计决定：窄屏媒体上限 10rem，保证标题、摘要和芯片仍比图宽。
+     短文也要看得出图，故媒体随行高拉伸，min-height 8rem。
+     gap 归零，头图贴齐卡片边缘，与正文的间距由 body 的 16dp 内边距承担。 */
+  grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  align-items: stretch;
+}
+@media (min-width: 600px) {
+  .md-post-card--cover {
+    /* 设计决定：中等栏宽起媒体约占 32%，下限 12rem，且始终窄于正文列。 */
+    grid-template-columns: minmax(12rem, 32%) minmax(0, 1fr);
+    min-height: 0;
+  }
+  .md-post-card--cover .md-post-card__media {
+    min-height: 10rem;
+  }
+}
+@media (min-width: 840px) {
+  .md-post-card--cover {
+    /* 1040px 栏宽下 32% ≈ 333px（约 20.8rem），落在 28–36% / 约 16–20rem 目标内；
+       下限 16rem。正文列仍更宽。 */
+    grid-template-columns: minmax(16rem, 32%) minmax(0, 1fr);
+  }
+}
+.md-post-card--cover .md-post-card__body {
+  padding: 16px;
+  text-align: start;
+}
+.md-post-card__media {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 8rem;
+  height: 100%;
+  background: var(--md-sys-color-tertiary);
+}
+.md-post-card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+@media (hover: hover) {
+  .md-post-card--cover .md-post-card__image {
+    transition: scale var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial);
+  }
+  .md-post-card--cover:hover .md-post-card__image {
+    scale: 1.03;
+  }
+}
+/* —— 标签云 —— */
+.md-chip-set--cloud {
+  gap: 8px;
+}
+.md-chip-set--cloud .md-chip {
+  color: var(--md-sys-color-on-surface);
+}
+.md-chip-set--cloud .md-badge {
+  margin-inline-start: -2px;
+}
+
+/* —— 归档 —— */
+.md-archive__year + .md-archive__year {
+  margin-top: 40px;
+}
+.md-archive__year-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font: var(--md-sys-typescale-emphasized-headline-medium);
+  letter-spacing: var(--md-sys-typescale-emphasized-headline-medium-tracking);
+  color: var(--md-sys-color-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.md-archive__month + .md-archive__month {
+  margin-top: 24px;
+}
+.md-archive__month-title {
+  margin: 0 0 8px 16px;
+  font: var(--md-sys-typescale-title-small);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.md-archive .md-list-item__headline {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 599.98px) {
+  .md-archive .md-list-item__trailing {
+    display: none;
+  }
+}
+
+/* —— 关于 —— */
+.md-about {
+  display: grid;
+  gap: 12px;
+}
+.md-about__card {
+  padding: 24px;
+}
+.md-about__head {
+  margin-bottom: 8px;
+  font: var(--md-sys-typescale-title-large);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  color: var(--md-sys-color-on-surface);
+}
+.md-about__text {
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  line-height: 1.75;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.md-about__links {
+  margin-top: 24px;
+}
+.md-about__links .md-about__head {
+  margin: 0 0 12px;
+}
+@media (min-width: 840px) {
+  .md-about {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .md-about__links {
+    grid-column: 1 / -1;
+  }
+}
+
+/* —— 404（hero moment 之二）——
+   大号强调 display 数字叠在旋转的 Cookie 形状上，入场 slow spatial 弹簧。 */
+.md-not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 0 24px;
+  text-align: center;
+}
+.md-not-found__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(280px, 70vw);
+  aspect-ratio: 1;
+  margin-bottom: 16px;
+}
+.md-not-found__shape {
+  position: absolute;
+  inset: 0;
+  clip-path: url(#md-shape-cookie12);
+  /* 与首页装饰同一原因：tertiary-container 在纸色表面上几乎看不出形状。 */
+  background: var(--md-sys-color-tertiary);
+  animation:
+    md-shape-in var(--md-sys-motion-spring-slow-spatial-duration)
+      var(--md-sys-motion-spring-slow-spatial) both,
+    md-fade-in var(--md-sys-motion-spring-slow-effects-duration)
+      var(--md-sys-motion-spring-slow-effects) both,
+    md-spin 40s linear 700ms infinite;
+}
+.md-not-found__code {
+  position: relative;
+  font: var(--md-sys-typescale-emphasized-display-large);
+  letter-spacing: var(--md-sys-typescale-emphasized-display-large-tracking);
+  font-size: clamp(4rem, 18vw, 6rem);
+  line-height: 1;
+  color: var(--md-sys-color-on-tertiary-container);
+  font-variant-numeric: tabular-nums;
+  animation:
+    md-rise-in var(--md-sys-motion-spring-slow-spatial-duration)
+      var(--md-sys-motion-spring-slow-spatial) 120ms both,
+    md-fade-in var(--md-sys-motion-spring-slow-effects-duration)
+      var(--md-sys-motion-spring-slow-effects) 120ms both;
+}
+.md-not-found__title {
+  font: var(--md-sys-typescale-headline-medium);
+  letter-spacing: var(--md-sys-typescale-headline-medium-tracking);
+  color: var(--md-sys-color-on-surface);
+}
+.md-not-found__text {
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.md-not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* —— 文章 —— */
+.md-article {
+  max-width: var(--md-prose-measure);
+  margin-inline: auto;
+}
+.md-article__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 0 32px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+.md-article__back {
+  margin-inline-start: -12px;
+}
+/* 设计决定：文章页头图放在返回按钮下方、标题上方，宽幅 16:9，
+   圆角 extra large 28dp（大图容器，shape.md：大容器用大圆角），文字不叠在图上。 */
+.md-article__cover {
+  align-self: stretch;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-tertiary);
+}
+.md-article__cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.md-article__title {
+  font: var(--md-sys-typescale-headline-large);
+  letter-spacing: var(--md-sys-typescale-headline-large-tracking);
+  color: var(--md-sys-color-on-surface);
+  text-wrap: balance;
+}
+@media (min-width: 840px) {
+  .md-article__header {
+    padding-top: 24px;
+  }
+  .md-article__title {
+    font: var(--md-sys-typescale-emphasized-display-small);
+    letter-spacing: var(--md-sys-typescale-emphasized-display-small-tracking);
+  }
+}
+.md-article__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+.md-article__meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.md-article__meta .md-icon {
+  width: 18px;
+  height: 18px;
+}
+.md-article__footer {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+.md-article__updated {
+  font: var(--md-sys-typescale-body-small);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.md-adjacent {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+@media (min-width: 600px) {
+  .md-adjacent {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .md-adjacent__item--next {
+    grid-column: 2;
+    text-align: end;
+  }
+}
+.md-adjacent__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  color: var(--md-sys-color-on-surface);
+  transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+    var(--md-sys-motion-spring-fast-spatial);
+}
+@media (hover: hover) {
+  .md-adjacent__item:hover {
+    border-radius: var(--md-sys-shape-corner-large);
+  }
+}
+.md-adjacent__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--md-sys-color-primary);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+}
+.md-adjacent__item--next .md-adjacent__label {
+  justify-content: flex-end;
+}
+.md-adjacent__label .md-icon {
+  width: 18px;
+  height: 18px;
+}
+.md-adjacent__title {
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+}
+
+.md-comments {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+.md-comments__container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.giscus,
+.giscus-frame {
+  width: 100%;
+  color-scheme: normal;
+}
+
+/* —— 正文排版 ——
+   正文 body large；设计决定：中文正文行高放宽到 1.75（M3 body large 行高 24/16 = 1.5
+   是为拉丁字母定的，CJK 方块字需要更多行间距），段距 1em，行宽 40em。
+   标题沿用 M3 headline / title 字阶。 */
+.md-prose {
+  padding-top: 32px;
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  line-height: 1.75;
+  text-align: justify;
+  text-justify: inter-character;
+  hanging-punctuation: allow-end;
+}
+.md-prose > * + * {
+  margin-top: 1em;
+}
+.md-prose :is(h2, h3, h4, h5, h6) {
+  color: var(--md-sys-color-on-surface);
+  text-align: start;
+  text-wrap: balance;
+  scroll-margin-top: calc(var(--md-top-app-bar-height) + 16px);
+}
+.md-prose h2 {
+  margin-top: 2.5em;
+  font: var(--md-sys-typescale-headline-small);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+}
+.md-prose h3 {
+  margin-top: 2em;
+  font: var(--md-sys-typescale-title-large);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+}
+.md-prose :is(h4, h5, h6) {
+  margin-top: 1.75em;
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+}
+.md-prose > :first-child {
+  margin-top: 0;
+}
+.md-prose .qx-heading-anchor {
+  color: inherit;
+  text-decoration: none;
+}
+.md-prose .qx-heading-anchor:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--md-sys-color-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.md-prose a:not(.qx-heading-anchor):not(.code-copy) {
+  color: var(--md-sys-color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.md-prose a:not(.qx-heading-anchor):hover {
+  text-decoration-thickness: 2px;
+}
+.md-prose strong {
+  font-weight: 700;
+}
+.md-prose :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+.md-prose li + li {
+  margin-top: 0.4em;
+}
+.md-prose li::marker {
+  color: var(--md-sys-color-primary);
+}
+.md-prose hr {
+  height: 1px;
+  margin-block: 2.5em;
+  border: 0;
+  background: var(--md-sys-color-outline-variant);
+}
+.md-prose img,
+.md-prose video {
+  display: block;
+  margin-inline: auto;
+  border-radius: var(--md-sys-shape-corner-large); /* 设计决定：正文媒体圆角 large 16dp */
+}
+/* 设计决定：引用块用 surface container + primary 前缘条 + large 圆角，取代 M3 没有的 blockquote。 */
+.md-prose blockquote {
+  margin-inline: 0;
+  padding: 16px 20px;
+  border-inline-start: 4px solid var(--md-sys-color-primary);
+  border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-large)
+    var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.md-prose blockquote > * + * {
+  margin-top: 0.75em;
+}
+
+/* 表格：设计决定。外框 outline variant + large 圆角，表头 surface container high。 */
+.md-prose .qx-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+}
+.md-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  text-align: start;
+}
+.md-prose th,
+.md-prose td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  text-align: start;
+  vertical-align: top;
+}
+.md-prose th {
+  background: var(--md-sys-color-surface-container-high);
+  font: var(--md-sys-typescale-title-small);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  white-space: nowrap;
+}
+.md-prose tr:last-child td {
+  border-bottom: 0;
+}
+
+/* 代码：设计决定。行内代码用 surface container highest + extra small 圆角；
+   代码块用 surface container + large 16dp 圆角，语言标签与复制按钮放在标题栏。
+   语法高亮来自 Shiki 的 --shiki-light / --shiki-dark 变量，跟随站点主题。 */
+.md-prose code:not(pre code) {
+  padding: 0.1em 0.4em;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-surface-container-highest);
+  font-family: var(--md-ref-typeface-mono);
+  font-size: 0.875em;
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+}
+.md-prose figure[data-rehype-pretty-code-figure] {
+  position: relative;
+  margin-inline: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container);
+  overflow: hidden;
+}
+.md-prose figcaption[data-rehype-pretty-code-title] {
+  min-height: 48px;
+  padding: 14px 112px 6px 20px;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-medium);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  text-transform: lowercase;
+}
+.md-prose pre {
+  margin: 0;
+  padding: 12px 0 16px;
+  overflow-x: auto;
+  font-family: var(--md-ref-typeface-mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  text-align: start;
+  tab-size: 2;
+}
+.md-prose pre:focus-visible {
+  outline-offset: -3px;
+}
+.md-prose pre code {
+  font-family: inherit;
+  font-variant-ligatures: none;
+}
+.md-prose pre code [data-line] {
+  padding-inline: 20px;
+}
+.md-prose pre code [data-highlighted-line] {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+}
+.md-prose figure[data-rehype-pretty-code-figure] code span {
+  color: var(--shiki-light, inherit);
+}
+:root[data-theme='dark'] .md-prose figure[data-rehype-pretty-code-figure] code span {
+  color: var(--shiki-dark, inherit);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .md-prose figure[data-rehype-pretty-code-figure] code span {
+    color: var(--shiki-dark, inherit);
+  }
+}
+/* 复制按钮：小号 tonal 按钮（ButtonXSmall 32dp 高、左右 12dp），圆角 full，按下形变到 small。 */
+.code-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-height: 32px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+    var(--md-sys-motion-spring-fast-spatial);
+}
+.code-copy:active {
+  border-radius: var(--md-sys-shape-corner-small);
+}
+.code-copy[data-state='success'] {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+.code-copy[data-state='error'] {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+
+.katex {
+  font-size: 1.05em;
+}
+.katex-display {
+  margin-block: 1.5em;
+  padding-block: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* 8. 动效、偏好与打印 ------------------------------------------------------ */
+
+@keyframes md-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes md-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes md-rise-in {
+  from {
+    transform: translateY(24px);
+  }
+}
+@keyframes md-shape-in {
+  from {
+    transform: scale(0.6) rotate(-30deg);
+  }
+}
+@keyframes md-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* 跨文档视图过渡：整页淡入淡出用 slow effects（motion.md：页面级切换不用 spatial 过冲）。 */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--md-sys-motion-spring-slow-effects-duration);
+  animation-timing-function: var(--md-sys-motion-spring-slow-effects);
+}
+
+/* 减少动态效果（motion.md「Reduced motion」）：spatial 弹簧换成 effects 曲线、时长归零，
+   去掉 hero / 404 的入场与旋转、视图过渡；颜色和透明度的状态反馈保留。 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --md-sys-motion-spring-fast-spatial: var(--md-sys-motion-spring-fast-effects);
+    --md-sys-motion-spring-default-spatial: var(--md-sys-motion-spring-default-effects);
+    --md-sys-motion-spring-slow-spatial: var(--md-sys-motion-spring-slow-effects);
+    --md-sys-motion-spring-fast-spatial-duration: 0ms;
+    --md-sys-motion-spring-default-spatial-duration: 0ms;
+    --md-sys-motion-spring-slow-spatial-duration: 0ms;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .md-hero__text,
+  .md-hero__flower,
+  .md-hero__facet,
+  .md-hero__clover,
+  .md-hero__pill,
+  .md-not-found__shape,
+  .md-not-found__code,
+  .md-search[open] {
+    animation: none;
+  }
+  /* 静止态本身已有旋转角；减少动效时悬停保持原角，不能写成 none（会摊平）。 */
+  .md-hero:hover .md-hero__flower {
+    rotate: -12deg;
+  }
+  .md-hero:hover .md-hero__clover {
+    rotate: 16deg;
+  }
+  .md-hero:hover .md-hero__pill {
+    rotate: 14deg;
+  }
+  .md-post-card--cover:hover .md-post-card__image {
+    scale: none;
+  }
+  .md-loading-indicator__shape {
+    animation-duration: 6s;
+  }
+  @view-transition {
+    navigation: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+@media print {
+  .md-nav-rail,
+  .md-top-app-bar,
+  .md-toc,
+  .md-reading-progress,
+  .md-back-to-top,
+  .md-scrim,
+  .md-search,
+  .md-comments,
+  .md-adjacent,
+  .md-article__back,
+  .code-copy,
+  .md-skip-link {
+    display: none !important;
+  }
+  .md-scaffold__body {
+    margin: 0 !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .md-prose {
+    max-width: none;
+  }
+  .md-prose a::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.8em;
+  }
+}

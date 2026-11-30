@@ -1,0 +1,29 @@
+<%- pageHeroHTML %>
+<section class="md-section" aria-label="<%= isTags ? '全部标签' : '全部分类' %>">
+    <% if (!groups.length) { %>
+        <%- emptyStateHTML %>
+    <% } else if (isTags) { %>
+    <ul class="md-chip-set md-chip-set--cloud <%= listClass %>" role="list">
+        <% for (const group of groups) { %>
+        <li><a href="<%= group.url %>" class="md-chip md-chip--large">
+            <%- icon('sell', { size: 18 }) %>
+            <span><%= group.name %></span>
+            <span class="md-badge" aria-label="<%= group.count %> 篇文章"><%= group.count %></span>
+        </a></li>
+        <% } %>
+    </ul>
+    <% } else { %>
+    <ul class="md-list md-list--segmented <%= listClass %>" role="list">
+        <% for (const group of groups) { %>
+        <li><a href="<%= group.url %>" class="md-list-item">
+            <span class="md-list-item__leading md-list-item__leading--tonal"><%- icon('category') %></span>
+            <span class="md-list-item__content">
+                <span class="md-list-item__headline"><%= group.name %></span>
+                <span class="md-list-item__supporting"><%= group.count %> 篇文章</span>
+            </span>
+            <span class="md-list-item__trailing"><%- icon('chevronRight') %></span>
+        </a></li>
+        <% } %>
+    </ul>
+    <% } %>
+</section>

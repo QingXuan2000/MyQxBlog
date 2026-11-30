@@ -1,0 +1,55 @@
+<section class="md-comments" id="comments" aria-labelledby="comments-title">
+    <div class="md-section-header">
+        <span class="md-section-header__icon"><%- icon('forum') %></span>
+        <div>
+            <h2 class="md-section-header__title" id="comments-title">讨论与留言</h2>
+            <p class="md-section-header__sub">评论由 GitHub Discussions（giscus）提供，需要 GitHub 账号。</p>
+        </div>
+    </div>
+
+    <div class="md-comments__container">
+        <% if (!giscusConfig.repoId || !giscusConfig.categoryId) { %>
+        <div class="md-notice md-notice--warning" role="note">
+            <span class="md-notice__icon"><%- icon('warning') %></span>
+            <div class="md-notice__body">
+                <p class="md-notice__title">评论区尚未配置</p>
+                <p class="md-notice__text">
+                    请在 <code>config/siteConfig.json</code> 的 <code>comment.giscus</code> 中填入 <code>repoId</code> 与 <code>categoryId</code> 以启用评论区。
+                </p>
+                <% if (post.discussionUrl) { %>
+                <a class="md-button md-button--outlined" href="<%= post.discussionUrl %>" target="_blank" rel="noopener noreferrer">
+                    前往 GitHub 讨论页 <%- icon('openInNew', { size: 18 }) %>
+                </a>
+                <% } %>
+            </div>
+        </div>
+        <% } else { %>
+        <noscript>
+            <div class="md-notice" role="note">
+                <span class="md-notice__icon"><%- icon('info') %></span>
+                <div class="md-notice__body">
+                    <p class="md-notice__text">评论区需要启用 JavaScript。<% if (post.discussionUrl) { %>也可以<a href="<%= post.discussionUrl %>" target="_blank" rel="noopener noreferrer">在 GitHub 上参与讨论</a>。<% } %></p>
+                </div>
+            </div>
+        </noscript>
+        <% } %>
+
+        <div class="giscus"
+             data-giscus-target
+             data-repo="<%= giscusConfig.repo || '' %>"
+             data-repo-id="<%= giscusConfig.repoId || '' %>"
+             data-category="<%= giscusConfig.category || '' %>"
+             data-category-id="<%= giscusConfig.categoryId || '' %>"
+             data-mapping="<%= mapping %>"
+             <% if (term) { %>data-term="<%= term %>"<% } %>
+             data-strict="<%= giscusConfig.strict || '0' %>"
+             data-reactions-enabled="<%= giscusConfig.reactionsEnabled || '1' %>"
+             data-emit-metadata="<%= giscusConfig.emitMetadata || '0' %>"
+             data-input-position="<%= giscusConfig.inputPosition || 'top' %>"
+             data-lang="<%= giscusConfig.lang || 'zh-CN' %>"
+             data-loading="<%= giscusConfig.loading || 'lazy' %>"
+             data-theme-light="<%= giscusThemeLight %>"
+             data-theme-dark="<%= giscusThemeDark %>">
+        </div>
+    </div>
+</section>

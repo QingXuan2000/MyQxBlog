@@ -1,0 +1,20 @@
+<%# 小型顶部应用栏（AppBarSmall：64dp，leading/trailing 4dp）。滚动后换 surface-container（bars.md：不使用投影）。应用栏最多两个尾部图标按钮，主题切换放在导航栏页脚。 %>
+<header class="md-top-app-bar" data-top-app-bar>
+    <button class="md-icon-button md-top-app-bar__nav" type="button" data-menu-toggle aria-controls="site-nav" aria-expanded="false" aria-label="打开导航" title="打开导航">
+        <%- icon('menu') %>
+    </button>
+    <a class="md-top-app-bar__brand" href="<%= localUrl(config, 'index.html') %>" aria-label="<%= config.site.name %> 首页">
+        <%- include('partials/logo.html') %>
+        <span class="md-top-app-bar__title"><%= config.site.name %></span>
+    </a>
+    <div class="md-top-app-bar__actions">
+        <button class="md-icon-button md-top-app-bar__compact-only" type="button" data-search-open aria-label="搜索文章" title="搜索（Ctrl / ⌘ + K）">
+            <%- icon('search') %>
+        </button>
+        <% if (post && post.toc && post.toc.length) { %>
+        <button class="md-icon-button md-top-app-bar__toc" type="button" data-toc-toggle aria-controls="post-toc" aria-expanded="false" aria-label="文章目录" title="文章目录">
+            <%- icon('toc') %>
+        </button>
+        <% } %>
+    </div>
+</header>

@@ -1,0 +1,28 @@
+<%- pageHeroHTML %>
+<section class="md-section md-archive" aria-label="归档">
+    <% if (sections.length) { %>
+        <% for (const year of sections) { %>
+        <section class="md-archive__year" aria-labelledby="archive-<%= year.year %>">
+            <h2 class="md-archive__year-title" id="archive-<%= year.year %>"><%= year.year %> <span class="md-badge md-badge--large"><%= year.total %> 篇</span></h2>
+            <% for (const month of year.months) { %>
+            <section class="md-archive__month">
+                <h3 class="md-archive__month-title"><%= Number(month.month) %> 月</h3>
+                <ul class="md-list md-list--segmented" role="list">
+                    <% for (const post of month.posts) { %>
+                    <li class="md-list-item md-list-item--stretched">
+                        <time class="md-list-item__leading md-list-item__leading--date" datetime="<%= post.date %>"><%= post.dateDisplay %></time>
+                        <span class="md-list-item__content">
+                            <a href="<%= post.url %>" class="md-list-item__headline md-list-item__link"><%= post.title %></a>
+                        </span>
+                        <% if (post.categoryHTML) { %><span class="md-list-item__trailing"><%- post.categoryHTML %></span><% } %>
+                    </li>
+                    <% } %>
+                </ul>
+            </section>
+            <% } %>
+        </section>
+        <% } %>
+    <% } else { %>
+        <%- emptyStateHTML %>
+    <% } %>
+</section>

@@ -1,0 +1,21 @@
+<%# 搜索视图（SearchView）：compact 全屏（无圆角，72dp 头部），medium 起为停靠式（28dp 圆角，56dp 头部）。 %>
+<dialog class="md-search" data-search-dialog aria-labelledby="search-title">
+  <h2 id="search-title" class="sr-only">搜索文章</h2>
+  <div class="md-search__header">
+    <button class="md-icon-button md-search__back" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索（Esc）"><%- icon('arrowBack') %></button>
+    <label class="sr-only" for="site-search">搜索文章</label>
+    <input id="site-search" data-search-input class="md-search__input" type="search" placeholder="搜索文章、标签…" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-describedby="search-status">
+    <span class="md-search__hint" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+  </div>
+  <div class="md-search__meta">
+    <p id="search-status" class="md-search__status" data-search-status aria-live="polite">输入关键词，寻找感兴趣的文章。</p>
+    <span class="md-search__count" data-search-count aria-hidden="true"></span>
+  </div>
+  <div class="md-search__loading" aria-hidden="true"><span class="md-loading-indicator"><span class="md-loading-indicator__shape"></span></span></div>
+  <div id="search-results" class="md-search__list" data-search-results role="listbox" aria-label="搜索结果"></div>
+  <div class="md-search__foot" aria-hidden="true">
+    <span class="md-search__foot-select"><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+    <span class="md-search__foot-select"><kbd>↵</kbd> 阅读</span>
+    <span><kbd>Esc</kbd> 关闭</span>
+  </div>
+</dialog>

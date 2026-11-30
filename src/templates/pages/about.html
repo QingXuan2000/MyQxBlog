@@ -1,0 +1,28 @@
+<%- pageHeroHTML %>
+<section class="md-section md-about">
+    <% for (const s of sections) { %>
+    <div class="md-card md-card--filled md-about__card">
+        <h2 class="md-about__head"><%= s.head %></h2>
+        <p class="md-about__text"><%- s.text %></p>
+    </div>
+    <% } %>
+    <div class="md-about__links">
+        <h2 class="md-about__head">友情链接</h2>
+        <% if (friendLinks.length) { %>
+        <ul class="md-list md-list--segmented" role="list">
+            <% for (const f of friendLinks) { %>
+            <li><a href="<%= f.url %>" class="md-list-item" target="_blank" rel="noopener noreferrer">
+                <span class="md-list-item__leading md-list-item__leading--tonal"><%- icon('link') %></span>
+                <span class="md-list-item__content">
+                    <span class="md-list-item__headline"><%= f.name %></span>
+                    <span class="md-list-item__supporting"><%= f.url.replace(/^https?:\/\//, '') %></span>
+                </span>
+                <span class="md-list-item__trailing"><%- icon('openInNew') %></span>
+            </a></li>
+            <% } %>
+        </ul>
+        <% } else { %>
+        <p class="md-muted">暂无友情链接。</p>
+        <% } %>
+    </div>
+</section>

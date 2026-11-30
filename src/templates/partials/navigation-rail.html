@@ -1,0 +1,45 @@
+<%# 导航栏（navigation rail）。compact：模态展开，由顶部应用栏的菜单按钮打开；
+    medium–large：收起态常驻（96dp），菜单按钮切到模态展开；extra-large：常驻展开。 %>
+<nav class="md-nav-rail" id="site-nav" data-site-nav aria-label="主导航">
+    <div class="md-nav-rail__header">
+        <button class="md-icon-button md-nav-rail__menu" type="button" data-menu-toggle aria-controls="site-nav" aria-expanded="false" aria-label="展开导航" title="展开导航">
+            <span class="md-nav-rail__menu-closed"><%- icon('menu') %></span>
+            <span class="md-nav-rail__menu-open"><%- icon('menuOpen') %></span>
+        </button>
+        <button class="md-fab md-fab--tertiary md-nav-rail__fab" type="button" data-search-open aria-label="搜索文章" title="搜索（Ctrl / ⌘ + K）">
+            <%- icon('search') %>
+            <span class="md-fab__label">搜索</span>
+        </button>
+    </div>
+
+    <div class="md-nav-rail__profile">
+        <div class="md-nav-rail__avatar">
+            <img src="<%= avatarUrl %>" alt="" width="56" height="56" loading="lazy">
+        </div>
+        <div class="md-nav-rail__profile-text">
+            <p class="md-nav-rail__name"><%= config.site.author %></p>
+            <% if (config.sidebar && config.sidebar.motto) { %>
+            <p class="md-nav-rail__motto"><%= config.sidebar.motto %></p>
+            <% } %>
+        </div>
+    </div>
+
+    <ul class="md-nav-rail__items" role="list">
+        <% for (const item of navItems) { %>
+        <li>
+            <a class="md-nav-item<%= item.active ? ' is-active' : '' %>" href="<%= item.href %>"<%- item.active ? ' aria-current="page"' : '' %>>
+                <span class="md-nav-item__indicator"><%- item.iconHTML %></span>
+                <span class="md-nav-item__label"><%- item.label %></span>
+            </a>
+        </li>
+        <% } %>
+    </ul>
+
+    <div class="md-nav-rail__footer">
+        <button class="md-icon-button md-icon-button--toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="深色主题" title="切换主题">
+            <span class="md-theme-icon md-theme-icon--dark"><%- icon('darkMode') %></span>
+            <span class="md-theme-icon md-theme-icon--light"><%- icon('lightMode') %></span>
+        </button>
+        <a class="md-icon-button" href="<%= localUrl(config, 'feed.xml') %>" aria-label="RSS 订阅" title="RSS 订阅"><%- icon('rss') %></a>
+    </div>
+</nav>
