@@ -1,0 +1,316 @@
+/* CSS squircle is the native superellipse with exponent 4. Radius tokens
+   continue to specify the corner extents, including asymmetric corners. */
+@supports (corner-shape: squircle) {
+  :where(*),
+  :where(*)::before,
+  :where(*)::after {
+    corner-shape: squircle;
+  }
+
+  /* Circles and the brand artwork retain their original geometry. */
+  .status-dot,
+  .gate-halo,
+  .typing-dots i,
+  .settings-switch-track,
+  .settings-switch-thumb,
+  .settings-usage-breakdown i,
+  .create-bot-color-option > span,
+  .create-bot-shape-option,
+  .create-bot-color-option,
+  .motion-spotlight,
+  .brand-mark,
+  .gate-brand,
+  .settings-switch-thumb::before,
+  .ba,
+  .ba *,
+  .ba::before,
+  .ba::after,
+  .ba *::before,
+  .ba *::after,
+  svg,
+  canvas {
+    corner-shape: round;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    corner-shape: squircle;
+  }
+}
+
+/* Where the browser exposes the picker as a CSS box, keep the native
+   selection and keyboard behavior while shaping the popup itself. */
+@supports (appearance: base-select) and selector(::picker(select)) and (corner-shape: squircle) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+  .settings-content .field select {
+    appearance: base-select;
+  }
+  /* Compensate for the base-select indicator's intrinsic box so the compact
+     theme control retains its previous dimensions. */
+  select.settings-inline-select {
+    padding-block: calc(var(--space-2) + var(--space-px) / 2);
+    padding-inline-end: calc(var(--space-7) + var(--space-inset-xs));
+  }
+  select::picker(select) {
+    corner-shape: squircle;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--elevated);
+    color: var(--foreground-strong);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-1);
+  }
+  .settings-content .field select::picker-icon {
+    display: none;
+  }
+}
+
+/* The fallback supplies a dimension-aware pair of cubic curves. Native controls
+   and external artwork are left to their respective renderers. */
+@supports not (corner-shape: squircle) {
+  [data-g2-corner] {
+    border-radius: 0 !important;
+    clip-path: var(--g2-corner-path);
+    border-color: transparent !important;
+    background-image: var(--g2-border-image), var(--g2-original-image) !important;
+    background-size:
+      100% 100%,
+      var(--g2-original-size) !important;
+    background-position:
+      0 0,
+      var(--g2-original-position) !important;
+    background-repeat: no-repeat, var(--g2-original-repeat) !important;
+    background-origin: border-box, var(--g2-original-origin) !important;
+    background-clip: border-box, var(--g2-original-clip) !important;
+  }
+  [data-g2-corner][data-g2-ring] {
+    background-image:
+      var(--g2-ring-image), var(--g2-border-image), var(--g2-original-image) !important;
+    background-size:
+      100% 100%,
+      100% 100%,
+      var(--g2-original-size) !important;
+    background-position:
+      0 0,
+      0 0,
+      var(--g2-original-position) !important;
+    background-repeat: no-repeat, no-repeat, var(--g2-original-repeat) !important;
+    background-origin: border-box, border-box, var(--g2-original-origin) !important;
+    background-clip: border-box, border-box, var(--g2-original-clip) !important;
+  }
+  [data-g2-corner]:focus-visible,
+  [data-g2-corner][data-g2-focus] {
+    outline: none !important;
+    background-image:
+      var(--g2-focus-image), var(--g2-border-image), var(--g2-original-image) !important;
+    background-size:
+      100% 100%,
+      100% 100%,
+      var(--g2-original-size) !important;
+    background-position:
+      0 0,
+      0 0,
+      var(--g2-original-position) !important;
+    background-repeat: no-repeat, no-repeat, var(--g2-original-repeat) !important;
+    background-origin: border-box, border-box, var(--g2-original-origin) !important;
+    background-clip: border-box, border-box, var(--g2-original-clip) !important;
+  }
+  [data-g2-corner][data-g2-external-focus] {
+    outline: none !important;
+    box-shadow: none !important;
+    background-image: var(--g2-border-image), var(--g2-original-image) !important;
+    background-size:
+      100% 100%,
+      var(--g2-original-size) !important;
+    background-position:
+      0 0,
+      var(--g2-original-position) !important;
+    background-repeat: no-repeat, var(--g2-original-repeat) !important;
+    background-origin: border-box, var(--g2-original-origin) !important;
+    background-clip: border-box, var(--g2-original-clip) !important;
+  }
+}
+
+/* A separate frame lets the shadow extend beyond the clipped dialog surface. */
+.g2-modal-frame {
+  display: contents;
+}
+@supports not (corner-shape: squircle) {
+  .g2-modal-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(590px, 100%);
+    filter: url(#g2-shadow-light);
+  }
+  :root[data-theme='dark'] .g2-modal-frame {
+    filter: url(#g2-shadow-dark);
+  }
+  .g2-modal-frame[data-size='sm'] {
+    width: min(480px, 100%);
+  }
+  .g2-modal-frame[data-variant='create'] {
+    width: min(600px, 100%);
+  }
+  .g2-modal-frame[data-variant='settings'] {
+    width: min(920px, calc(100vw - 48px));
+  }
+  .g2-modal-frame[data-variant='mermaid'] {
+    width: min(1100px, calc(100vw - 48px));
+  }
+  .modal-layer .g2-modal-frame .modal-card {
+    width: 100%;
+    box-shadow: none;
+  }
+  @media (max-width: 760px) {
+    .g2-modal-frame[data-variant='settings'] {
+      width: 100%;
+    }
+    .g2-modal-frame[data-variant='mermaid'] {
+      width: 100%;
+    }
+  }
+  @media (max-width: 640px) {
+    .g2-modal-frame,
+    .g2-modal-frame[data-size='sm'],
+    .g2-modal-frame[data-variant] {
+      width: 100%;
+    }
+  }
+}
+
+/* The composer already has a layout frame. Paint its shadow from the
+   clipped form's alpha so the shadow follows the same G2 contour. */
+@supports not (corner-shape: squircle) {
+  .composer-wrap:has(.composer:not([data-disabled='true'])) {
+    filter: url(#g2-shadow-sm-light);
+  }
+  :root[data-theme='dark'] .composer-wrap:has(.composer:not([data-disabled='true'])) {
+    filter: url(#g2-shadow-sm-dark);
+  }
+  .composer-wrap:has(.composer:not([data-disabled='true']) .composer-input:focus),
+  :root[data-theme='dark']
+    .composer-wrap:has(.composer:not([data-disabled='true']) .composer-input:focus) {
+    filter: url(#g2-composer-focus);
+  }
+  .composer-wrap .composer {
+    box-shadow: none;
+  }
+}
+
+.g2-inspector-frame {
+  display: contents;
+}
+@supports not (corner-shape: squircle) {
+  .g2-inspector-frame {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    pointer-events: none;
+    filter: url(#g2-shadow-md-light);
+  }
+  :root[data-theme='dark'] .g2-inspector-frame {
+    filter: url(#g2-shadow-md-dark);
+  }
+  .g2-inspector-frame .inspector {
+    box-shadow: none;
+  }
+}
+
+/* Separate the painted surface from the host's shadow. The surface pseudo
+   element is the hit target and uses the same path as the border. */
+@supports not (corner-shape: squircle) {
+  [data-g2-corner][data-g2-frame] {
+    clip-path: none !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    outline: none !important;
+    isolation: isolate;
+    pointer-events: none !important;
+  }
+  [data-g2-corner][data-g2-frame][data-g2-static] {
+    position: relative !important;
+    inset: auto !important;
+  }
+  :where([data-g2-frame]) > :where(*) {
+    pointer-events: auto;
+  }
+  [data-g2-corner][data-g2-frame]::before,
+  [data-g2-corner][data-g2-frame]::after {
+    content: '';
+    position: absolute;
+    inset: var(--g2-border-inset);
+    border-radius: 0;
+  }
+  [data-g2-corner][data-g2-frame]::before {
+    z-index: -2;
+    pointer-events: none;
+    background: var(--g2-shadow-image) center / var(--g2-shadow-size) no-repeat;
+  }
+  [data-g2-corner][data-g2-frame]::after {
+    z-index: -1;
+    pointer-events: auto;
+    clip-path: var(--g2-corner-path);
+    backdrop-filter: var(--g2-backdrop-filter, none);
+    background: var(--g2-surface-color) var(--g2-border-image) 0 0 / 100% 100% no-repeat;
+  }
+  [data-g2-corner][data-g2-frame][data-g2-ring]::after {
+    background-image: var(--g2-ring-image), var(--g2-border-image);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+  [data-g2-corner][data-g2-frame]:focus-visible::after,
+  [data-g2-corner][data-g2-frame][data-g2-focus]::after {
+    background-image: var(--g2-focus-image), var(--g2-border-image);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+  [data-g2-corner][data-g2-frame][data-g2-outline]::before {
+    background:
+      var(--g2-outline-image) center / var(--g2-outline-size) no-repeat,
+      var(--g2-shadow-image) center / var(--g2-shadow-size) no-repeat;
+  }
+  [data-g2-corner][data-g2-frame][data-g2-outline]:focus-visible::after,
+  [data-g2-corner][data-g2-frame][data-g2-outline][data-g2-focus]::after {
+    background-image: var(--g2-border-image);
+    background-size: 100% 100%;
+  }
+}
+
+.g2-search-frame,
+.g2-feedback-frame {
+  display: contents;
+}
+@supports not (corner-shape: squircle) {
+  .g2-search-frame {
+    display: block;
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + var(--space-1-5));
+    right: calc(-1 * var(--space-px));
+    left: calc(-1 * var(--space-px));
+    filter: url(#g2-shadow-md-light);
+  }
+  :root[data-theme='dark'] .g2-search-frame {
+    filter: url(#g2-shadow-md-dark);
+  }
+  .g2-search-frame .bot-search-popup {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    box-shadow: none;
+  }
+  .g2-feedback-frame {
+    display: grid;
+    width: min(400px, 100%);
+    filter: url(#g2-shadow-feedback);
+  }
+  .g2-feedback-frame .feedback-confirm {
+    width: 100%;
+    box-shadow: none;
+  }
+}

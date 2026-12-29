@@ -1,0 +1,12 @@
+{
+  "timezoneOffset": "+08:00",
+  "maxArticlesPerPage": 20,
+  "robots": {
+    "userAgent": "*",
+    "allow": "/",
+    "disallow": [
+      "/config/"
+    ],
+    "additionalRules": []
+  }
+}

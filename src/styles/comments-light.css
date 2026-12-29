@@ -1,0 +1,57 @@
+main {
+  --color-fg-default: #3a3a3a;
+  --color-fg-muted: #696969;
+  --color-fg-subtle: #8b8b8b;
+  --color-canvas-default: #ffffff;
+  --color-canvas-overlay: #ffffff;
+  --color-canvas-inset: #f7f7f7;
+  --color-canvas-subtle: #f4f4f4;
+  --color-border-default: #dddddd;
+  --color-border-muted: #e8e8e8;
+  --color-accent-fg: #171717;
+  --color-accent-emphasis: #171717;
+  --color-btn-text: #3a3a3a;
+  --color-btn-bg: #ffffff;
+  --color-btn-border: #c4c4c4;
+  --color-btn-hover-bg: #f4f4f4;
+  --color-btn-primary-text: #ffffff;
+  --color-btn-primary-bg: #171717;
+  --color-btn-primary-border: #171717;
+  --color-btn-primary-hover-bg: #000000;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+}
+.gsc-comment,
+.gsc-comment-box,
+.gsc-reply-box,
+.Box {
+  border-color: #dddddd !important;
+  background-color: #ffffff !important;
+  border-radius: 16px !important;
+}
+.gsc-comment-box-textarea {
+  background-color: #ffffff !important;
+  border: 1px solid #c4c4c4 !important;
+  border-radius: 16px !important;
+}
+.btn {
+  border-radius: 16px !important;
+}
+.btn-primary {
+  background: #171717 !important;
+  color: #ffffff !important;
+  border-color: #171717 !important;
+}
+.avatar,
+.gsc-comment-author-avatar img {
+  border-radius: 50% !important;
+}
+.gsc-left-header em,
+.gsc-header em {
+  display: none !important;
+}

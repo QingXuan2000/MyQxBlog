@@ -1,0 +1,39 @@
+{
+  "navigation": [
+    {
+      "page": "home",
+      "label": "首页"
+    },
+    {
+      "page": "articles",
+      "label": "文章"
+    },
+    {
+      "page": "categories",
+      "label": "分类"
+    },
+    {
+      "page": "tags",
+      "label": "标签"
+    },
+    {
+      "page": "archive",
+      "label": "归档"
+    },
+    {
+      "page": "friends",
+      "label": "朋友"
+    },
+    {
+      "page": "about",
+      "label": "关于"
+    }
+  ],
+  "footerContent": [
+    {
+      "label": "萌ICP备20266099号",
+      "href": "https://icp.gov.moe/20266099.html"
+    },
+    "Copyright © 2025-2026 QingXuanJun. All rights reserved."
+  ]
+}
