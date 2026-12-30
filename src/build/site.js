@@ -140,6 +140,12 @@ function compactPost(post, includeFull) {
   };
 }
 
+function aboutPostId(config, posts) {
+  const tag = config.about?.articleTag?.trim().toLowerCase();
+  if (!tag) return undefined;
+  return posts.find((item) => (item.labels || []).some((label) => label.toLowerCase() === tag))?.id;
+}
+
 function renderDocument({
   config,
   pagePath,
@@ -153,10 +159,15 @@ function renderDocument({
   const pathname = `${base.replace(/\/$/, '')}/${pagePath}`.replace(/\/{2,}/g, '/');
   const { title, description, post } = pageMeta(config, route, posts);
   const fullPayload = { config, posts };
+  const aboutId = aboutPostId(config, posts);
   const initialPayload = {
     config,
     posts: posts.map((item) =>
-      compactPost(item, route.kind === 'post' && item.id === route.id),
+      compactPost(
+        item,
+        (route.kind === 'post' && item.id === route.id) ||
+          (route.kind === 'about' && item.id === aboutId),
+      ),
     ),
   };
 
