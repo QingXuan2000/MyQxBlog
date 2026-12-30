@@ -1,7 +1,7 @@
-import type { BlogConfig } from '../types/blog';
+import type { BlogConfig, Post } from '../types/blog';
 import { PageBanner } from './PageBanner';
 
-export function AboutView({ config }: { config: BlogConfig }) {
+export function AboutView({ config, article }: { config: BlogConfig; article?: Post }) {
   const { site, about } = config;
   return (
     <div className="collection-view">
@@ -10,9 +10,17 @@ export function AboutView({ config }: { config: BlogConfig }) {
           <PageBanner site={site.name} art="about" section="关于" title={site.author}>
             <p>{site.description || site.tagline}</p>
           </PageBanner>
-          {!about.articleTag && (
-            <div className="about-sections page-content-enter">
-              {about.sections.map((section, i) => (
+          <div className="about-sections page-content-enter">
+            {article?.html ? (
+              <section>
+                <h2>
+                  <small>01</small>
+                  关于
+                </h2>
+                <div className="about-copy" dangerouslySetInnerHTML={{ __html: article.html }} />
+              </section>
+            ) : (
+              about.sections.map((section, i) => (
                 <section key={section.head}>
                   <h2>
                     <small>{String(i + 1).padStart(2, '0')}</small>
@@ -20,9 +28,9 @@ export function AboutView({ config }: { config: BlogConfig }) {
                   </h2>
                   <div className="about-copy" dangerouslySetInnerHTML={{ __html: section.text }} />
                 </section>
-              ))}
-            </div>
-          )}
+              ))
+            )}
+          </div>
         </div>
       </div>
     </div>

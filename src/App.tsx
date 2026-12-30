@@ -215,18 +215,8 @@ export function App({ payload, initialPathname }: AppProps) {
     );
   } else if (route.kind === 'friends') {
     mainContent = <FriendsView config={config} />;
-  } else if (route.kind === 'about' && aboutPost?.html) {
-    mainContent = (
-      <ArticleView
-        post={aboutPost}
-        config={config}
-        theme={theme.resolved}
-        onNavigateRoute={handleUrlNavigate}
-        onSelectPost={handleSelectPost}
-      />
-    );
   } else if (route.kind === 'about') {
-    mainContent = <AboutView config={config} />;
+    mainContent = <AboutView config={config} article={aboutPost} />;
   } else if (route.kind === 'notFound') {
     mainContent = (
       <NotFoundView site={config.site.name} onHome={() => handleNavigate({ kind: 'home' })} />
