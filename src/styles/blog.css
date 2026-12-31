@@ -969,6 +969,9 @@ button.tag-pill:hover {
 .about-sections section + section {
   border-top: 1px solid var(--border);
 }
+.about-sections .about-article-section {
+  display: block;
+}
 .about-sections h2 {
   margin: 0;
   font-size: 18px;

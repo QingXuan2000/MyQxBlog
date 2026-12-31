@@ -12,13 +12,9 @@ export function AboutView({ config, article }: { config: BlogConfig; article?: P
           </PageBanner>
           <div className="about-sections page-content-enter">
             {article?.html ? (
-              <section>
-                <h2>
-                  <small>01</small>
-                  关于
-                </h2>
+              <section className="about-article-section">
                 <div
-                  className="about-copy markdown-body"
+                  className="about-copy markdown-body about-article-body"
                   data-article-prose
                   dangerouslySetInnerHTML={{ __html: article.html }}
                 />
