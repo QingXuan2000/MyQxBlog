@@ -264,6 +264,11 @@
   line-height: 1.9;
   letter-spacing: 0.018em;
 }
+.about-page .markdown-body {
+  font-size: clamp(16px, 1.32vw, 17px);
+  line-height: 1.9;
+  letter-spacing: 0.018em;
+}
 pre,
 code,
 kbd,

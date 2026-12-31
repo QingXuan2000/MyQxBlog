@@ -17,7 +17,11 @@ export function AboutView({ config, article }: { config: BlogConfig; article?: P
                   <small>01</small>
                   关于
                 </h2>
-                <div className="about-copy" dangerouslySetInnerHTML={{ __html: article.html }} />
+                <div
+                  className="about-copy markdown-body"
+                  data-article-prose
+                  dangerouslySetInnerHTML={{ __html: article.html }}
+                />
               </section>
             ) : (
               about.sections.map((section, i) => (
